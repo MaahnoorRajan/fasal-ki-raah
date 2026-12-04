@@ -1,4 +1,8 @@
 (() => {
+  document.addEventListener("invalid", event => {
+    const options = event.target.closest(".sale-options");
+    if (options) options.open = true;
+  }, true);
   const dialog = document.getElementById("carrier-dialog");
   const form = document.getElementById("carrier-form");
   const message = document.getElementById("carrier-message");

@@ -1,13 +1,16 @@
 from django.urls import path
+from django.views.generic import TemplateView
 from django.contrib.auth import views as auth_views
 
 from .views import (
     accept_space_request, booking_detail, driver_signup, driver_trips, edit_trip, my_requests,
-    health, market_prices, planner, request_space, withdraw_trip,
+    health, home, market_prices, planner, request_space, withdraw_trip,
 )
 
 urlpatterns = [
-    path("", planner, name="planner"),
+    path("", home, name="home"),
+    path("transport/", planner, name="planner"),
+    path("demo/", TemplateView.as_view(template_name="fasal/visitor_demo.html"), name="visitor-demo"),
     path("market-prices/", market_prices, name="market-prices"),
     path("health/", health, name="health"),
     path("requests/", my_requests, name="my-requests"),

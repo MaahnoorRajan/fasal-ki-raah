@@ -1,0 +1,18 @@
+{% extends "fasal/driver_base.html" %}
+{% load static %}
+{% block title %}Visitor demo{% endblock %}
+{% block navigation %}{% include "fasal/header.html" with demo_page=True %}{% endblock %}
+{% block content %}
+  {% include "fasal/practice.html" %}
+  <section class="panel video-guide" id="walkthrough" aria-labelledby="watch-title">
+    <h2 id="watch-title">Watch the website walkthrough</h2>
+    <p>Follow a driver and a farmer through a practice booking in 1 minute 49 seconds. Listen in English, read the on-screen instructions, or select Urdu subtitles in the player.</p>
+    <video controls preload="none" playsinline poster="{% static 'fasal/walkthrough-cover.jpg' %}?v=2" aria-label="Fasal Ki Raah walkthrough with on-screen instructions">
+      <source src="{% static 'fasal/walkthrough.mp4' %}?v=2" type="video/mp4">
+      <track kind="subtitles" srclang="ur" label="اردو" src="{% static 'fasal/walkthrough-ur.vtt' %}">
+    </video>
+    <a href="{% static 'fasal/walkthrough.mp4' %}?v=2" download="Fasal-Ki-Raah-walkthrough.mp4">Download the walkthrough (MP4)</a>
+    <details class="sale-options"><summary>How do I compare buyer offers?</summary><p>Open the <a href="{% url 'market-prices' %}">buyer-offer calculator</a> to compare the amount you keep after freight, fees and unsold produce. Use your own buyer’s quote under <strong>Edit prices and costs</strong> in the planner.</p></details>
+  </section>
+  <script src="{% static 'fasal/practice.js' %}" defer></script>
+{% endblock %}

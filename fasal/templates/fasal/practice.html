@@ -1,0 +1,54 @@
+<section id="practice" class="panel practice" aria-labelledby="practice-title">
+  <div class="practice-intro">
+    {% if offline %}<h2 id="practice-title">Try a practice shipment</h2>{% else %}<h1 id="practice-title">Try a practice shipment</h1>{% endif %}
+    <p>Take 150 kg of potatoes from Okara to Sahiwal mandi. You’ll try the farmer’s and driver’s controls. No account is needed, and all actions stay in this example.</p>
+    {% if not offline %}<a href="#walkthrough">Watch the video instead</a>{% endif %}
+    <details class="urdu-guide" lang="ur" dir="rtl">
+      <summary>اردو میں طریقہ دیکھیں</summary>
+      <p>کسان کے لیے: اپنا گاؤں یا پک اپ پوائنٹ، منزل، فصل کا وزن اور پہنچنے کا وقت درج کریں۔ تاریخ منتخب کریں تو ڈرائیوروں کے درج کردہ سفر نظر آئیں گے۔ تاریخ خالی چھوڑیں تو فرضی مثالیں نظر آئیں گی۔</p>
+      <p>کرایہ دیکھیں اور اپنے اکاؤنٹ سے جگہ کی درخواست بھیجیں۔ ڈرائیور کی منظوری کے بعد جگہ محفوظ ہو گی۔ اگر ڈرائیور نے اپنا نمبر دیا ہے تو واٹس ایپ پر رابطہ کر سکتے ہیں۔</p>
+      <p>ڈرائیور کے لیے: اپنے سفر کا راستہ، وقت، خالی جگہ کا وزن اور فی کلو کرایہ درج کریں۔ درخواست منظور کریں اور سامان وصول ہونے پر وصولی درج کریں۔</p>
+      <p>سامان پہنچنے پر کسان وصول کرنے والے سے پوچھ کر ڈیلیوری کی تصدیق کرے۔ یہ مشق ہے، اس سے کوئی اصل بکنگ نہیں ہوتی۔</p>
+    </details>
+  </div>
+  <div class="practice-flow" data-practice>
+    <div class="practice-stop">
+      <p class="step-role">1 of 6 · Farmer</p><h3 tabindex="-1">Find a vehicle</h3>
+      <p>In the planner, choose a pickup point, destination, weight and latest arrival. Add a date to search driver listings. Leave it blank to explore fictional trips.</p>
+      <div class="practice-ticket"><strong>Okara → Sahiwal mandi</strong><span>150 kg of potatoes · Arrive by 14:00</span></div>
+      <button hidden type="button" data-next>Find a matching trip</button>
+    </div>
+    <div class="practice-stop">
+      <p class="step-role">2 of 6 · Farmer</p><h3 tabindex="-1">Check the freight</h3>
+      <p>This example van has enough room and arrives before your deadline. On a driver listing, sign in and choose <strong>Request space</strong>. If the driver shares a number, <strong>Contact driver</strong> prepares a WhatsApp draft.</p>
+      <div class="practice-ticket"><strong>PKR 1,500 for this load</strong><span>150 kg × PKR 10/kg · 500 kg spare · Arrives 10:30</span></div>
+      <button hidden type="button" data-next>Request 150 kg</button>
+    </div>
+    <div class="practice-stop">
+      <p class="step-role">3 of 6 · Driver</p><h3 tabindex="-1">Review the farmer’s request</h3>
+      <p>Drivers use <strong>Post a trip</strong> to list their route, times, spare kilos and price per kilo. Incoming requests appear under <strong>Your trips</strong>. Accept the farmer’s request to reserve their space.</p>
+      <div class="practice-ticket"><strong>Pending · 150 kg requested</strong><span>500 kg still available before acceptance</span></div>
+      <button hidden type="button" data-next>Accept as driver</button>
+    </div>
+    <div class="practice-stop">
+      <p class="step-role">4 of 6 · Driver</p><h3 tabindex="-1">Collect the potatoes</h3>
+      <p>Check the booking for the agreed route, time and freight. Arrange pickup and payment directly. When the crop is in the vehicle, open the booking and mark it collected.</p>
+      <div class="practice-ticket"><strong>Accepted · 150 kg reserved</strong><span>350 kg left on the van · PKR 1,500 agreed freight</span></div>
+      <button hidden type="button" data-next>Mark crop collected</button>
+    </div>
+    <div class="practice-stop">
+      <p class="step-role">5 of 6 · Farmer</p><h3 tabindex="-1">Check with the recipient</h3>
+      <p>Open <strong>Your requests</strong> and choose <strong>View booking</strong>. Once the recipient at Sahiwal mandi tells you the potatoes arrived, confirm delivery.</p>
+      <div class="practice-ticket"><strong>Collected · On the way</strong><span>Destination: Sahiwal mandi</span></div>
+      <button hidden type="button" data-next>Confirm delivery</button>
+    </div>
+    <div class="practice-stop">
+      <p class="step-role">6 of 6 · Complete</p><h3 tabindex="-1">Your practice load arrived</h3>
+      <p>The booking history records each handover. In the website you can also cancel a request before collection, which frees any reserved space.</p>
+      <div class="practice-ticket"><strong>Delivered · 150 kg</strong><span>Okara → Sahiwal mandi · PKR 1,500 example freight</span></div>
+      <a class="button-primary" href="{% if offline %}#planner{% else %}{% url 'planner' %}?example=punjab#planner{% endif %}">Open the shipment planner</a>
+      {% if not offline %}<a class="driver-entry" href="{% url 'driver-trips' %}">Post a driver trip</a>{% endif %}
+    </div>
+    <div class="practice-tools" hidden><button type="button" data-back>Back</button><button type="button" data-restart>Start again</button></div>
+  </div>
+</section>

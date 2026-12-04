@@ -30,7 +30,7 @@ class MarketPriceTests(TestCase):
         self.assertContains(page, "National producer average")
         self.assertContains(page, "PKR/tonne")
         self.assertNotContains(page, "<h2>Wheat")
-        self.assertContains(self.client.get("/"), "Price reference")
+        self.assertContains(self.client.get("/"), "Compare buyer offers")
         self.assertEqual(self.client.get(reverse("health")).status_code, 200)
         self.assertContains(self.client.get(reverse("market-prices"), {"page": "invalid"}), "Pakistan price reference")
 

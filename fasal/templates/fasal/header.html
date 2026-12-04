@@ -1,21 +1,15 @@
-<div class="region-strip">
-  <div class="wrap"><span>Farm-to-market transport</span><span><span aria-hidden="true">⌖</span> Sindh &amp; Punjab, Pakistan</span></div>
-</div>
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="{% url 'planner' %}" aria-label="Fasal Ki Raah home">
+    <a class="brand" href="{% url 'home' %}" aria-label="Fasal Ki Raah home">
       {% include "fasal/wheat_icon.html" %}
-      <span>Fasal <b>Ki Raah</b></span>
+      <span><span class="brand-fasal">Fasal</span> <b>Ki Raah</b></span>
     </a>
     <nav class="account-links" aria-label="Main navigation">
-      {% if home %}
-        <a href="#intro-title" aria-current="page">Home</a>
-        <a href="#routes">Example routes</a>
-      {% else %}
-        <a href="{% url 'planner' %}#planner">Shipment planner</a>
-      {% endif %}
+      <a href="{% if offline %}#home{% else %}{% url 'home' %}{% endif %}"{% if home %} aria-current="page"{% endif %}>Home</a>
+      <a href="{% if offline %}#planner{% else %}{% url 'planner' %}{% endif %}"{% if planner_page and not offline %} aria-current="page"{% endif %}>Find transportation</a>
+      <a href="{% if offline %}#practice{% else %}{% url 'visitor-demo' %}{% endif %}"{% if demo_page %} aria-current="page"{% endif %}>Demo</a>
       {% if not offline %}
-        <a href="{% url 'market-prices' %}">Price reference</a>
+        <a href="{% url 'market-prices' %}">Compare buyer offers</a>
         {% if driver_signed_in or not home %}<a href="{% url 'my-requests' %}">Your requests</a>{% endif %}
         <a class="nav-action" href="{% url 'driver-trips' %}">{% if driver_signed_in or not home %}Your trips{% else %}Post a trip{% endif %} <span aria-hidden="true">↗</span></a>
       {% endif %}

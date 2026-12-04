@@ -10,8 +10,8 @@
 </head>
 <body>
   <a class="skip" href="#main-content">Skip to content</a>
-  {% include "fasal/header.html" %}
-  <main class="wrap driver-page" id="main-content">{% block content %}{% endblock %}</main>
+  {% block navigation %}{% include "fasal/header.html" %}{% endblock %}
+  {% block main %}<main class="wrap driver-page" id="main-content">{% block content %}{% endblock %}</main>{% endblock %}
   {% include "fasal/footer.html" %}
 </body>
 </html>

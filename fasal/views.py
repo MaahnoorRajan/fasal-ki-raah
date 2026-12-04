@@ -1,5 +1,6 @@
 from dataclasses import asdict
 from datetime import datetime
+from decimal import Decimal, ROUND_CEILING
 from urllib.parse import urlencode
 
 from django.contrib.auth import login
@@ -18,22 +19,45 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
-from .demo_data import DEMO_CASES, DEMO_SHIPMENT, DEMO_TRIPS
-from .forms import DriverTripForm, ShipmentForm, SpaceRequestForm
+from .demo_data import DEMO_CASES, DEMO_SHIPMENT, DEMO_TRIPS, WAREHOUSE_BOARD
+from .forms import DriverTripForm, OfferCheckForm, ShipmentForm, SpaceRequestForm
 from .matching import Shipment, evaluate_trip
 from .models import BookingEvent, DriverTrip, MarketPrice, SpaceRequest
 from .market_data import SOURCES
 
 
-@require_http_methods(["GET"])
+@require_http_methods(["GET", "POST"])
 def market_prices(request):
+    example = {"weight": 150, "farm": 8, "mandi": 25, "freight": 1500, "fees": 200, "unsold": 0}
+    form = OfferCheckForm(request.POST if request.method == "POST" else example)
+    comparison = None
+    if form.is_valid():
+        values = form.cleaned_data
+        sold = values["weight"] - values["unsold"]
+        farm_net = values["weight"] * values["farm"]
+        costs = values["freight"] + values["fees"]
+        mandi_net = sold * values["mandi"] - costs
+        comparison = {
+            "threshold": ((farm_net + costs) / sold).quantize(Decimal("0.01"), rounding=ROUND_CEILING) if sold else None,
+            "farm": farm_net, "mandi": mandi_net, "difference": abs(mandi_net - farm_net),
+            "winner": "mandi" if mandi_net > farm_net else "farm" if farm_net > mandi_net else "tie",
+        }
     all_prices = MarketPrice.objects.all()
     prices = all_prices
     for field in ("crop", "market", "source"):
         value = request.GET.get(field, "")
         if value:
             prices = prices.filter(**{field: value})
+    latest = prices.order_by("-period", "crop", "market", "source", "price_type").first()
+    previous = None
+    if latest:
+        previous = prices.filter(
+            source=latest.source, market=latest.market, crop=latest.crop,
+            frequency=latest.frequency, price_type=latest.price_type, period__lt=latest.period,
+        ).order_by("-period").first()
     return render(request, "fasal/market_prices.html", {
+        "latest": latest, "previous": previous,
+        "offer_form": form, "comparison": comparison, "example_offer": request.method == "GET",
         "prices": Paginator(prices, 30).get_page(request.GET.get("page")),
         "crops": all_prices.order_by("crop").values_list("crop", flat=True).distinct(),
         "markets": all_prices.order_by("market").values_list("market", flat=True).distinct(),
@@ -51,6 +75,23 @@ def health(request):
     return JsonResponse({"status": "ready" if ready else "unavailable"}, status=200 if ready else 503)
 
 
+QUICK_FIELDS = ("pickup", "dropoff", "weight_kg")
+
+
+def quick_fields():
+    form = ShipmentForm(initial=asdict(DEMO_SHIPMENT), auto_id="home_%s")
+    return [form[name] for name in QUICK_FIELDS]
+
+
+@require_http_methods(["GET", "POST"])
+def home(request):
+    if request.method == "POST":
+        return planner(request)
+    if "example" in request.GET:
+        return redirect(reverse("planner") + "?" + urlencode({"example": request.GET["example"]}))
+    return render(request, "fasal/home.html", {"driver_signed_in": request.user.is_authenticated, "quick_fields": quick_fields()})
+
+
 @never_cache
 @require_http_methods(["GET", "POST"])
 def planner(request, *, offline=False):
@@ -58,6 +99,12 @@ def planner(request, *, offline=False):
     travel_date = None
     shipment = DEMO_CASES.get(request.GET.get("example"), DEMO_SHIPMENT) if is_example else None
     form = ShipmentForm(initial=asdict(shipment)) if is_example else ShipmentForm(request.POST)
+    if is_example and any(name in request.GET for name in QUICK_FIELDS):
+        values = asdict(shipment)
+        values.update({name: request.GET[name] for name in QUICK_FIELDS if name in request.GET})
+        form = ShipmentForm(values)
+        shipment = None
+        is_example = False
     if not is_example and form.is_valid():
         data = form.cleaned_data.copy()
         travel_date = data.pop("travel_date")
@@ -70,6 +117,8 @@ def planner(request, *, offline=False):
         "is_example": is_example,
         "travel_date": travel_date,
         "offline": offline,
+        "warehouse_board": WAREHOUSE_BOARD,
+        "quick_fields": quick_fields() if offline else (),
         "driver_signed_in": request.user.is_authenticated,
         "shipment_fields": [form[name] for name in (
             ("pickup", "dropoff", "weight_kg", "latest_arrival") if offline
@@ -91,6 +140,8 @@ def planner(request, *, offline=False):
         evaluations = [evaluate_trip(shipment, trip) for trip in trips]
         context.update(
             farm_net=shipment.weight_kg * shipment.farm_price,
+            hire_net=(shipment.saleable_kg * shipment.mandi_price - shipment.handling_fees - shipment.hire_quote
+                      if shipment.hire_quote is not None and shipment.weight_kg <= 500 else None),
             unused_kg=max(0, 500 - shipment.weight_kg),
             used_percent=shipment.weight_kg / 5,
             matches=sorted(

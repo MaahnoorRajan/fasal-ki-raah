@@ -2,7 +2,26 @@
 {% block title %}Price reference{% endblock %}
 {% block content %}
 <section class="panel">
-  <h1>Pakistan price reference</h1>
+  <h1>Is the mandi offer worth the trip?</h1>
+  <p>Compare what each buyer will pay for your load after freight, fees and unsold produce.</p>
+  <form method="post" action="#offer-result">
+    {% csrf_token %}
+    <div class="fields">{% for field in offer_form %}<div class="field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}</div>
+    <div class="form-actions"><button type="submit">Compare offers</button></div>
+  </form>
+  <div class="trip" id="offer-result">
+    {% if comparison %}
+    <h2>{% if example_offer %}Example comparison{% else %}Your comparison{% endif %}</h2>
+    {% if example_offer %}<p>These are fictional offers. Enter your buyer and driver quotes above.</p>{% endif %}
+    {% if comparison.threshold != None %}<p>Ask the mandi buyer for at least <strong>PKR {{ comparison.threshold|floatformat:"2g" }}/kg</strong> to match or beat the farm offer.</p>
+    {% else %}<p>You expect to sell zero kilos at the mandi. There is no sale revenue to cover the trip.</p>{% endif %}
+    <p>At the prices above, {% if comparison.winner == "tie" %}both options leave the same amount{% elif comparison.winner == "mandi" %}taking the load to the mandi leaves <strong>PKR {{ comparison.difference|floatformat:"2g" }} more</strong>{% else %}selling at the farm leaves <strong>PKR {{ comparison.difference|floatformat:"2g" }} more</strong>{% endif %}.</p>
+    <p>After selling costs · Farm: PKR {{ comparison.farm|floatformat:"2g" }} · Mandi: PKR {{ comparison.mandi|floatformat:"2g" }}</p>
+    {% else %}<p>Check the highlighted fields above to compare your offers.</p>{% endif %}
+  </div>
+</section>
+<section class="panel">
+  <h2>Pakistan price reference</h2>
   <p>Historical public observations and modelled estimates. Check the period, market and price type when comparing records.</p>
   <p>Retail prices describe consumer purchases. National producer averages describe a different stage of sale. Ask your buyer for a current crop quote before planning a shipment.</p>
   <form method="get" class="price-filters">
@@ -13,6 +32,14 @@
     <a href="{% url 'market-prices' %}">Reset</a>
   </form>
   <p>{{ prices.paginator.count }} observations · Prices converted to PKR/kg. Annual and monthly periods are labelled below.</p>
+  {% if previous %}
+  <article class="trip">
+    <h2>Price movement in the filtered records</h2>
+    <p>{{ latest.crop }} in {{ latest.market }} · {{ latest.price_type }} · {{ latest.source }}</p>
+    <p>PKR {{ previous.pkr_per_kg|floatformat:"2g" }}/kg in {{ previous.period_label }} → <strong>PKR {{ latest.pkr_per_kg|floatformat:"2g" }}/kg in {{ latest.period_label }}</strong></p>
+    <p>These are the two most recent observations for this series in the snapshot.</p>
+  </article>
+  {% endif %}
   {% for item in prices %}
     <article class="trip">
       <h2>{{ item.crop }} · {{ item.market }}</h2>

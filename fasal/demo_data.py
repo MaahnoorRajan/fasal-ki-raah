@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import time
 from decimal import Decimal
 
@@ -30,3 +31,23 @@ DEMO_CASES = {
     "sindh": Shipment(KARACHI, HYDERABAD, Decimal("150"), time(14), Decimal("8"),
                       Decimal("35"), Decimal("200"), hire_quote=Decimal("9000")),
 }
+
+# Sample requests on a single warehouse corridor. Only accepted loads reserve space.
+WAREHOUSE_RUNS = (
+    ("Dawn mini-truck", 6, 9, 500, 9, ((180, "Accepted"), (120, "Accepted"), (80, "Pending"))),
+    ("Growers' pickup", 8, 11, 400, 11, ((160, "Accepted"), (60, "Pending"))),
+    ("Noon goods carrier", 10, 13, 650, 8, ((250, "Accepted"), (90, "Accepted"), (100, "Pending"))),
+    ("Evening farm van", 14, 17, 300, 7, ((100, "Accepted"), (50, "Pending"))),
+)
+WAREHOUSE_BOARD = []
+for name, departure, arrival, capacity, rate, requests in WAREHOUSE_RUNS:
+    remaining = capacity - sum(weight for weight, status in requests if status == "Accepted")
+    trip = Trip(name, (Stop(DEPALPUR, time(departure)), Stop(WAREHOUSE, time(arrival))), remaining, rate)
+    WAREHOUSE_BOARD.append((trip, capacity, requests))
+
+DEMO_TRIPS += tuple(trip for trip, capacity, requests in WAREHOUSE_BOARD)
+DEMO_CASES.update({
+    "depalpur": replace(DEMO_SHIPMENT, pickup=DEPALPUR, dropoff=WAREHOUSE),
+    "bulk": replace(DEMO_SHIPMENT, pickup=DEPALPUR, dropoff=WAREHOUSE, weight_kg=Decimal("300")),
+    "evening": replace(DEMO_SHIPMENT, pickup=DEPALPUR, dropoff=WAREHOUSE, latest_arrival=time(18)),
+})

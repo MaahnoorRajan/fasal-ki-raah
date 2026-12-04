@@ -34,7 +34,7 @@ class MatchingTests(SimpleTestCase):
         self.assertIn("weight", evaluate_trip(shipment, DEMO_TRIPS[2]).rejection)
 
     def test_rejections_explain_distinct_constraints(self):
-        for trip, reason in zip(DEMO_TRIPS[2:], ("weight", "deadline", "before the pickup", "Pickup is not"), strict=True):
+        for trip, reason in zip(DEMO_TRIPS[2:6], ("weight", "deadline", "before the pickup", "Pickup is not"), strict=True):
             with self.subTest(trip=trip.name):
                 self.assertIn(reason, evaluate_trip(DEMO_SHIPMENT, trip).rejection)
 
@@ -53,54 +53,60 @@ class PlannerTests(SimpleTestCase):
         return {**asdict(DEMO_SHIPMENT), "latest_arrival": "14:00", **changes}
 
     def test_example_shows_compatible_and_excluded_trips(self):
-        response = self.client.get("/")
+        response = self.client.get(reverse("planner"))
         self.assertContains(response, "Fictional demo")
         self.assertEqual([r.trip.name for r in response.context["matches"]], ["Morning goods van", "Shared pickup"])
-        self.assertEqual(len(response.context["rejections"]), 4)
+        self.assertEqual(len(response.context["rejections"]), len(DEMO_TRIPS) - 2)
         self.assertContains(response, "2,050.00")
         self.assertContains(response, "350 kg of capacity would be unused")
         self.assertContains(response, "Prepare carrier message", count=2)
         self.assertNotContains(response, "Request space")
 
     def test_submission_uses_form_weight_and_deadline(self):
-        response = self.client.post("/", self.form_values(weight_kg="550", latest_arrival="12:00"))
+        response = self.client.post(reverse("planner"), self.form_values(weight_kg="550", latest_arrival="12:00"))
         self.assertEqual([r.trip.name for r in response.context["matches"]], ["Shared pickup"])
         self.assertEqual(response.context["farm_net"], Decimal("4400"))
         self.assertFalse(response.context["is_example"])
 
     def test_sindh_and_warehouse_examples_are_separate_routes(self):
-        sindh = self.client.get("/?example=sindh")
+        sindh = self.client.get(reverse("planner"), {"example": "sindh"})
         self.assertEqual([r.trip.name for r in sindh.context["matches"]], ["Hyderabad shared pickup"])
         self.assertEqual(sindh.context["matches"][0].hire_saving, Decimal("6000"))
-        warehouse = self.client.get("/?example=warehouse")
+        warehouse = self.client.get(reverse("planner"), {"example": "warehouse"})
         self.assertEqual([r.trip.name for r in warehouse.context["matches"]], ["Morning goods van"])
 
+    def test_warehouse_examples_match_remaining_space_and_deadline(self):
+        for example, expected in (("depalpur", 3), ("bulk", 1), ("evening", 4)):
+            response = self.client.get(reverse("planner"), {"example": example})
+            self.assertEqual(len(response.context["matches"]), expected)
+            self.assertContains(response, "200 of 500 kg available")
+
     def test_no_match_is_a_valid_result(self):
-        response = self.client.post("/", self.form_values(weight_kg="900"))
+        response = self.client.post(reverse("planner"), self.form_values(weight_kg="900"))
         self.assertContains(response, "No demo trips fit this shipment")
         self.assertEqual(response.context["matches"], [])
 
     def test_entered_unsold_weight_changes_the_comparison(self):
-        response = self.client.post("/", self.form_values(unsold_kg="20"))
+        response = self.client.post(reverse("planner"), self.form_values(unsold_kg="20"))
         self.assertEqual(response.context["farm_net"], Decimal("1200"))
         self.assertEqual(response.context["matches"][0].mandi_net, Decimal("1550"))
         self.assertContains(response, "130 kg expected to sell")
 
     def test_all_unsold_still_leaves_trip_costs(self):
-        response = self.client.post("/", self.form_values(unsold_kg="150"))
+        response = self.client.post(reverse("planner"), self.form_values(unsold_kg="150"))
         self.assertEqual(response.context["matches"][0].mandi_net, Decimal("-1700"))
 
     def test_unsold_weight_cannot_exceed_load(self):
-        response = self.client.post("/", self.form_values(unsold_kg="150.01"))
+        response = self.client.post(reverse("planner"), self.form_values(unsold_kg="150.01"))
         self.assertContains(response, "Unsold weight cannot exceed the load weight.")
         self.assertNotContains(response, "Estimated proceeds after transport")
 
     def test_blank_unsold_weight_defaults_to_zero(self):
-        response = self.client.post("/", self.form_values(unsold_kg=""))
+        response = self.client.post(reverse("planner"), self.form_values(unsold_kg=""))
         self.assertEqual(response.context["matches"][0].mandi_net, Decimal("2050"))
 
     def test_invalid_data_preserves_form_errors_without_results(self):
-        response = self.client.post("/", self.form_values(dropoff=OKARA, weight_kg="0"))
+        response = self.client.post(reverse("planner"), self.form_values(dropoff=OKARA, weight_kg="0"))
         self.assertEqual(response.status_code, 200)
         self.assertIn("dropoff", response.context["form"].errors)
         self.assertIn("weight_kg", response.context["form"].errors)
@@ -126,7 +132,7 @@ class DriverListingTests(TestCase):
 
     def search(self, **updates):
         data = {**asdict(DEMO_SHIPMENT), "latest_arrival": "14:00", "travel_date": self.day}
-        return self.client.post("/", {**data, **updates})
+        return self.client.post(reverse("planner"), {**data, **updates})
 
     def test_signup_and_sign_in(self):
         password = "example-grain-warehouse-51"
@@ -154,7 +160,7 @@ class DriverListingTests(TestCase):
         self.assertContains(self.search(latest_arrival="10:00"), "No driver listings fit")
         self.assertContains(self.search(travel_date=(timezone.localdate() + timedelta(days=2)).isoformat()),
                             "No driver listings fit")
-        self.assertNotContains(self.client.get("/"), 'data-phone="923000000000"')
+        self.assertNotContains(self.client.get(reverse("planner")), 'data-phone="923000000000"')
         self.client.force_login(self.other)
         withdraw = reverse("withdraw-trip", args=[trip.pk])
         self.assertEqual(self.client.post(withdraw).status_code, 404)

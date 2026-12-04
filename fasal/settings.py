@@ -13,7 +13,11 @@ ALLOWED_HOSTS = [host.strip() for host in os.environ.get(
 if not DEBUG and (not SECRET_KEY or not ALLOWED_HOSTS):
     raise ImproperlyConfigured("Set FASAL_SECRET_KEY and FASAL_ALLOWED_HOSTS for deployment.")
 ROOT_URLCONF = "fasal.urls"
-INSTALLED_APPS = ["django.contrib.auth", "django.contrib.contenttypes", "django.contrib.sessions", "django.contrib.staticfiles", "fasal"]
+INSTALLED_APPS = [
+    "django.contrib.auth", "django.contrib.contenttypes", "django.contrib.sessions",
+    # Use WhiteNoise's byte-range responses for video seeking during local demos.
+    "whitenoise.runserver_nostatic", "django.contrib.staticfiles", "fasal",
+]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",

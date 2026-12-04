@@ -64,6 +64,21 @@ class ShipmentForm(forms.Form):
         return data
 
 
+class OfferCheckForm(forms.Form):
+    weight = forms.DecimalField(label="Load (kg)", min_value=Decimal("0.01"), max_digits=7, decimal_places=2)
+    farm = forms.DecimalField(label="Farm buyer offers (PKR/kg)", min_value=0, max_digits=8, decimal_places=2)
+    mandi = forms.DecimalField(label="Mandi buyer offers (PKR/kg)", min_value=0, max_digits=8, decimal_places=2)
+    freight = forms.DecimalField(label="Freight for the whole load (PKR)", min_value=0, max_digits=10, decimal_places=2)
+    fees = forms.DecimalField(label="Loading and market fees (PKR)", min_value=0, max_digits=10, decimal_places=2)
+    unsold = forms.DecimalField(label="Expected unsold (kg)", min_value=0, max_digits=7, decimal_places=2)
+
+    def clean(self):
+        data = super().clean()
+        if "unsold" in data and "weight" in data and data["unsold"] > data["weight"]:
+            self.add_error("unsold", "Unsold kilos cannot exceed the load.")
+        return data
+
+
 class DriverTripForm(forms.Form):
     pickup = forms.ChoiceField(label="Pickup point", choices=STOPS)
     dropoff = forms.ChoiceField(label="Destination", choices=STOPS)

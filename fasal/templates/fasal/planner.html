@@ -11,13 +11,14 @@
 </head>
 <body>
   <a class="skip" href="#shipment">Skip to shipment form</a>
-  {% include "fasal/header.html" with home=True %}
+  {% include "fasal/header.html" with planner_page=True %}
   <main>
-    {% include "fasal/home_intro.html" %}
+    {% if offline %}<div id="home">{% include "fasal/home_intro.html" %}</div>{% endif %}
+    {% if offline %}<div class="wrap offline-practice">{% include "fasal/practice.html" %}</div>{% endif %}
     <section class="wrap planner-section" id="planner" aria-labelledby="planner-title">
       <div class="planner-heading">
-        <h2 id="planner-title">Plan your crop's journey</h2>
-        <p>Find available space and compare estimated sale proceeds.</p>
+        <h1 id="planner-title">Plan your crop's journey</h1>
+        <p>{% if offline %}Choose a route and enter the weight of your potatoes to compare example trips.{% else %}Choose a route, enter your kilos and add a date to find a driver. Leave the date blank to try example trips.{% endif %}</p>
       </div>
     {% if travel_date %}
       <div class="demo-note">Driver listings for {{ travel_date|date:"j M Y" }}. Space is reserved when the driver accepts your request.</div>
@@ -29,17 +30,12 @@
       <a href="?example=warehouse#planner" data-example="warehouse">Punjab · warehouse</a>
       <a href="?example=sindh#planner" data-example="sindh">Sindh · mandi</a>
     </nav>
-    <details class="rate-notes">
-      <summary>Where do the price examples come from?</summary>
-      <p>Sindh: <a href="https://goodstransport.pk/suzuki-pickup-for-rent/">published Karachi–Hyderabad benchmark</a> of PKR 8,000–10,000 for a pickup class up to one tonne. Punjab: a <a href="https://talalgoods.com/2025-updated-rate-list/">2025 rate list</a> shows PKR 15,000 for a one-tonne Suzuki from Lahore to Okara or Sahiwal. Neither is a confirmed 500 kg farm quote. Shared rates are fictional; replace the dedicated estimate with your own quote.</p>
-    </details>
-
     <div class="workspace">
       <section class="panel shipment" id="shipment" aria-labelledby="shipment-title">
         <div class="section-head">
-          <div><h2 id="shipment-title">Your shipment</h2><p>Potatoes · one demo day · Pakistan time</p></div>
+          <div><h2 id="shipment-title">Trip details</h2><p>All times in Pakistan time</p></div>
         </div>
-        <form method="post" action="{% url 'planner' %}#results">
+        <form id="shipment-form" method="post" action="{% url 'planner' %}#results">
           {% csrf_token %}
           {% if form_invalid %}<p class="form-alert" role="alert">Check the fields marked below and try again.</p>{% endif %}
           <div class="fields">
@@ -47,9 +43,9 @@
               <div class="field">{{ field.label_tag }}{{ field }}{{ field.errors }}{% if field.help_text %}<small class="field-hint" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</small>{% endif %}</div>
             {% endfor %}
           </div>
-          <fieldset>
-            <legend>Sale assumptions</legend>
-            <p class="form-hint">Enter the price per kilo and the weight you might not sell. The trip quote is deducted separately.</p>
+          <details class="sale-options"{% if form_invalid %} open{% endif %}>
+            <summary>Edit prices and costs</summary>
+            <p class="form-hint">The example prices are filled in. Use your buyer’s offer, fees and whole-vehicle quote for a personal estimate.</p>
             <div class="fields">
               {% for field in price_fields %}
                 <div class="field {% if forloop.last %}full{% endif %}">
@@ -58,10 +54,10 @@
                 </div>
               {% endfor %}
             </div>
-          </fieldset>
+          </details>
           <div class="form-actions">
             <button type="submit">Find trips</button>
-            <a href="{% url 'planner' %}">Reset example</a>
+            <a href="{% url 'planner' %}#planner">Reset example</a>
           </div>
         </form>
       </section>
@@ -71,24 +67,18 @@
           <div><h2 id="results-title">Compare your options</h2><p>{% if is_example %}Example results · change the form to try your own numbers{% else %}Trip fit and estimated sale proceeds{% endif %}</p></div>
         </div>
         {% if shipment %}
-          <div class="baseline">
-            <div><strong>Farm-gate sale</strong><small>Buyer collects the whole load</small></div>
-            <strong>PKR {{ farm_net|floatformat:"2g" }}</strong>
-          </div>
           <p class="sale-weight">{{ shipment.saleable_kg|floatformat:"-2g" }} kg expected to sell · {{ shipment.unsold_kg|floatformat:"-2g" }} kg unsold</p>
-          {% if shipment.hire_quote is not None %}
-            <div class="hire-box">
-              <strong>Whole 500 kg pickup · PKR {{ shipment.hire_quote|floatformat:"2g" }}</strong>
-              {% if shipment.weight_kg <= 500 %}
-                <span>This load uses {{ used_percent|floatformat:"-1g" }}% of capacity. {{ unused_kg|floatformat:"-2g" }} kg of capacity would be unused.</span>
-              {% else %}
-                <span>A 500 kg pickup cannot carry this load in one trip. No hire savings are calculated.</span>
-              {% endif %}
-            </div>
-          {% endif %}
-          {% if matches %}
-            <p class="results-count">{{ matches|length }} compatible trip{{ matches|length|pluralize }} · highest estimated proceeds first</p>
-            <div class="trips">
+          <p class="results-count">{{ matches|length }} compatible trip{{ matches|length|pluralize }} · shared trips ranked by estimated proceeds</p>
+          <div class="trips plan-grid">
+            <article class="trip"><h3>Farm-gate sale</h3><p>Buyer collects the whole load</p>
+              <div class="trip-estimate"><div><small>Estimated amount you keep</small><strong>PKR {{ farm_net|floatformat:"2g" }}</strong></div></div>
+              <label class="plan-choice"><input type="radio" name="plan-choice" aria-label="Select farm-gate sale"> Select plan</label></article>
+            {% if shipment.hire_quote is not None %}
+            <article class="trip"><h3>Whole 500 kg pickup</h3><p>Hire cost · PKR {{ shipment.hire_quote|floatformat:"2g" }}</p>
+              {% if hire_net is not None %}<p>{{ unused_kg|floatformat:"-2g" }} kg of capacity would be unused.</p>
+              <div class="trip-estimate"><div><small>Estimated amount you keep</small><strong>PKR {{ hire_net|floatformat:"2g" }}</strong></div></div>
+              <label class="plan-choice"><input type="radio" name="plan-choice" aria-label="Select whole pickup"> Select plan</label>{% else %}<p>A 500 kg pickup cannot carry this load in one trip.</p>{% endif %}
+            </article>{% endif %}
               {% for result in matches %}
                 <article class="trip">
                   <div class="trip-head"><h3>{{ result.trip.name }}</h3><span class="fit">Route fits</span></div>
@@ -99,9 +89,10 @@
                     {% endif %}
                   </p>
                   <div class="trip-estimate">
-                    <div><small>Estimated proceeds after transport</small><strong>PKR {{ result.mandi_net|floatformat:"2g" }}</strong></div>
+                    <div><small>Estimated amount you keep</small><strong>PKR {{ result.mandi_net|floatformat:"2g" }}</strong></div>
                     <span class="delta {% if result.difference < 0 %}lower{% endif %}">{% if result.difference > 0 %}+{% endif %}{{ result.difference|floatformat:"2g" }} vs farm gate</span>
                   </div>
+                  <label class="plan-choice"><input type="radio" name="plan-choice" aria-label="Select {{ result.trip.name }}"> Select plan</label>
                   {% if result.trip.listing_id %}
                     <p><a href="{% url 'request-space' result.trip.listing_id %}?weight={{ shipment.weight_kg|unlocalize }}">Request space</a></p>
                   {% endif %}
@@ -111,7 +102,7 @@
                 </article>
               {% endfor %}
             </div>
-          {% else %}
+          {% if not matches %}
             <p class="empty">No {% if travel_date %}driver listings{% else %}demo trips{% endif %} fit this shipment. Check the route, try a smaller load, or adjust the deadline.</p>
           {% endif %}
           {% if rejections %}
@@ -126,10 +117,49 @@
           {% endif %}
           <p class="calculation-note">Estimate = value of sold produce − freight − fees. Freight covers the whole load. The warehouse case assumes a later sale; include storage fees if applicable. Production costs and buyer availability are outside this estimate.</p>
         {% else %}
-          <p class="empty">Correct the shipment details to see a comparison.</p>
+          <p class="empty"><a href="#shipment">Review your shipment details</a> to see a comparison.</p>
         {% endif %}
       </section>
     </div>
+    </section>
+    <section class="wrap panel planner-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+    <details class="rate-notes">
+      <summary>Can I try a sample shipment from Depalpur to Sahiwal warehouse?</summary>
+      <p>Choose a fictional load to compare carriers. Accepted requests use space on a vehicle. Pending requests are still waiting for the driver.</p>
+      <nav class="example-links" aria-label="Warehouse load examples">
+        <a href="?example=depalpur#planner" data-example="depalpur">150 kg by 2 pm</a>
+        <a href="?example=bulk#planner" data-example="bulk">300 kg by 2 pm</a>
+        <a href="?example=evening#planner" data-example="evening">150 kg by 6 pm</a>
+      </nav>
+      {% for trip, capacity, requests in warehouse_board %}
+      <article class="trip"><h3>{{ trip.name }}</h3>
+        <p>{{ trip.stops.0.arrival|time:"H:i" }} to {{ trip.stops.1.arrival|time:"H:i" }} · PKR {{ trip.rate_per_kg }}/kg · <strong>{{ trip.spare_kg }} of {{ capacity }} kg available</strong></p>
+        <ul>{% for weight, status in requests %}<li>{{ weight }} kg · {{ status }}</li>{% endfor %}</ul>
+      </article>
+      {% endfor %}
+    </details>
+    <details class="rate-notes">
+      <summary>Where do the price examples come from?</summary>
+      <p>Sindh: <a href="https://goodstransport.pk/suzuki-pickup-for-rent/">published Karachi–Hyderabad benchmark</a> of PKR 8,000–10,000 for a pickup class up to one tonne. Punjab: a <a href="https://talalgoods.com/2025-updated-rate-list/">2025 rate list</a> shows PKR 15,000 for a one-tonne Suzuki from Lahore to Okara or Sahiwal. Neither is a confirmed 500 kg farm quote. Shared rates are fictional; replace the dedicated estimate with your own quote.</p>
+    </details>
+
+      <details class="rate-notes">
+        <summary>Why does a vehicle drop out when I change my load or arrival time?</summary>
+        <p>A trip needs to reach your pickup before your destination, have enough spare kilos for the full load and arrive by your deadline. Try a later arrival time if your schedule is flexible.</p>
+      </details>
+      <details class="rate-notes">
+        <summary>How much money would I keep after selling my crop?</summary>
+        <p>For a mandi sale, multiply the kilos you expect to sell by the buyer’s price per kilo, then subtract freight and handling fees. You pay freight on every kilo you load, including produce that goes unsold. For a farm-gate sale, the buyer collects the whole load at the farm price you enter.</p>
+      </details>
+      <details class="rate-notes">
+        <summary>How do I compare my own prices?</summary>
+        <p>Open <strong>Edit prices and costs</strong> in Trip details. Enter your buyer’s offer, expected unsold weight, fees and pickup hire quote, then choose <strong>Find trips</strong> to update the cards.</p>
+      </details>
+      <details class="rate-notes">
+        <summary>Does selecting a plan reserve space?</summary>
+        <p><strong>Select plan</strong> marks your preferred option for comparison. {% if offline %}This offline preview uses fictional vehicles. Dated driver listings and space requests are available in the online planner.{% else %}To request space, enter a trip date, choose <strong>Find trips</strong> and open a matching driver listing to request space. Sign in if prompted. Space is reserved when the driver accepts.{% endif %}</p>
+      </details>
     </section>
   </main>
   {% include "fasal/footer.html" %}
@@ -149,5 +179,6 @@
     </form>
   </dialog>
   <script src="{% static 'fasal/contact.js' %}" defer></script>
+  {% if offline %}<script src="{% static 'fasal/practice.js' %}" defer></script>{% endif %}
 </body>
 </html>
