@@ -1,15 +1,17 @@
 {% extends "fasal/driver_base.html" %}
 {% block title %}{% if signup %}Create account{% else %}Sign in{% endif %}{% endblock %}
-{% block content %}
-<section class="panel driver-auth">
-  <h1>{% if signup %}Create an account{% else %}Sign in{% endif %}</h1>
+{% block main %}
+<main class="auth-page" id="main-content">
+<section class="panel driver-auth" aria-labelledby="auth-title">
+  <h1 id="auth-title">{% if signup %}Create an account{% else %}Sign in{% endif %}</h1>
   <form method="post" class="driver-form">
     {% csrf_token %}
     {{ form.as_p }}
     {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
     <button type="submit">{% if signup %}Create account{% else %}Sign in{% endif %}</button>
   </form>
-  {% if signup %}<p><a href="{% url 'driver-login' %}{% if next %}?next={{ next|urlencode:"" }}{% endif %}">Already have an account? Sign in</a></p>
-  {% else %}<p><a href="{% url 'driver-signup' %}{% if next %}?next={{ next|urlencode:"" }}{% endif %}">Create an account</a></p>{% endif %}
+  {% if signup %}<p class="auth-switch">Already have an account? <a href="{% url 'driver-login' %}{% if next %}?next={{ next|urlencode:"" }}{% endif %}">Sign in</a></p>
+  {% else %}<p class="auth-switch">New here? <a href="{% url 'driver-signup' %}{% if next %}?next={{ next|urlencode:"" }}{% endif %}">Create an account</a></p>{% endif %}
 </section>
+</main>
 {% endblock %}
