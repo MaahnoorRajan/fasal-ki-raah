@@ -37,7 +37,34 @@
 </section>
 <section class="wrap farm-routes" aria-labelledby="example-title"><h2 id="example-title">Explore an example shipment</h2>
 <p>Try a fictional route, then adjust the weight and costs for your own comparison.</p>
-<div class="farm-route-grid"><article><img src="{% static 'fasal/potato-mandi.webp' %}" alt="" loading="lazy"><small>Punjab · Wholesale market</small><h3>Okara to Sahiwal mandi</h3><p>Compare shared freight with hiring a pickup for a 150 kg potato load.</p><a href="{% if offline %}#planner{% else %}{% url 'planner' %}?example=punjab{% endif %}" data-example="punjab" aria-label="Open example: Okara to Sahiwal mandi">Open example →</a></article>
-<article><img src="{% static 'fasal/crop-warehouse.webp' %}" alt="" loading="lazy"><small>Punjab · Storage</small><h3>Okara to Sahiwal warehouse</h3><p>Include handling and storage fees when planning a shipment for a later sale.</p><a href="{% if offline %}#planner{% else %}{% url 'planner' %}?example=warehouse{% endif %}" data-example="warehouse" aria-label="Open example: Okara to Sahiwal warehouse">Open example →</a></article>
-<article><img src="{% static 'fasal/sindh-market.webp' %}" alt="" loading="lazy"><small>Sindh · Wholesale market</small><h3>Karachi to Hyderabad mandi</h3><p>See how the arrival deadline affects which trips can carry your crop.</p><a href="{% if offline %}#planner{% else %}{% url 'planner' %}?example=sindh{% endif %}" data-example="sindh" aria-label="Open example: Karachi to Hyderabad mandi">Open example →</a></article></div>
+<div class="farm-route-grid"><article class="pocket-card"><details><summary><img src="{% static 'fasal/potato-mandi.webp' %}" alt="" loading="lazy"><h3>Okara to Sahiwal mandi<span class="pocket-toggle" aria-hidden="true">+</span></h3></summary><div class="pocket-description"><small>Punjab · Wholesale market</small><p>Compare shared freight with hiring a pickup for a 150 kg potato load.</p><a href="{% if offline %}#planner{% else %}{% url 'planner' %}?example=punjab{% endif %}" data-example="punjab" aria-label="Open example: Okara to Sahiwal mandi">Open example →</a></div></details></article>
+<article class="pocket-card"><details><summary><img src="{% static 'fasal/crop-warehouse.webp' %}" alt="" loading="lazy"><h3>Okara to Sahiwal warehouse<span class="pocket-toggle" aria-hidden="true">+</span></h3></summary><div class="pocket-description"><small>Punjab · Storage</small><p>Include handling and storage fees when planning a shipment for a later sale.</p><a href="{% if offline %}#planner{% else %}{% url 'planner' %}?example=warehouse{% endif %}" data-example="warehouse" aria-label="Open example: Okara to Sahiwal warehouse">Open example →</a></div></details></article>
+<article class="pocket-card"><details><summary><img src="{% static 'fasal/sindh-market.webp' %}" alt="" loading="lazy"><h3>Karachi to Hyderabad mandi<span class="pocket-toggle" aria-hidden="true">+</span></h3></summary><div class="pocket-description"><small>Sindh · Wholesale market</small><p>See how the arrival deadline affects which trips can carry your crop.</p><a href="{% if offline %}#planner{% else %}{% url 'planner' %}?example=sindh{% endif %}" data-example="sindh" aria-label="Open example: Karachi to Hyderabad mandi">Open example →</a></div></details></article></div>
 </section>
+<script>
+document.querySelectorAll('.pocket-card details').forEach((card) => {
+  let pinned = false;
+  const summary = card.querySelector('summary');
+  summary.addEventListener('click', (event) => {
+    event.preventDefault();
+    pinned = !pinned;
+    card.open = pinned;
+  });
+  card.addEventListener('pointerenter', (event) => {
+    if (event.pointerType === 'mouse') card.open = true;
+  });
+  card.addEventListener('pointerleave', (event) => {
+    if (event.pointerType === 'mouse' && !pinned && !card.contains(document.activeElement)) card.open = false;
+  });
+  card.addEventListener('focusout', (event) => {
+    if (!pinned && !card.contains(event.relatedTarget) && !card.matches(':hover')) card.open = false;
+  });
+  card.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      pinned = false;
+      summary.focus();
+      card.open = false;
+    }
+  });
+});
+</script>
