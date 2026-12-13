@@ -372,3 +372,22 @@ legend { padding-right: 12px; font-weight: 600; }
   .auth-page { padding: 28px 16px; }
   .auth-page .driver-auth { padding: 28px 22px; }
 }
+
+/* A compact image pocket opens on hover, tap, or keyboard activation. */
+.pocket-card { background: var(--paper); border: 1px solid var(--rule); align-self: start; overflow: hidden; }
+.pocket-card summary { display: block; list-style: none; }
+.pocket-card summary::-webkit-details-marker { display: none; }
+.pocket-card summary:focus-visible { outline-offset: -4px; }
+.farm-route-grid .pocket-card img { margin: 0; transition: transform 280ms ease; transform-origin: center; }
+.farm-route-grid .pocket-card h3 { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 20px; line-height: 1.35; }
+.pocket-toggle { color: var(--leaf); flex-shrink: 0; transition: transform 280ms ease; }
+.pocket-card details[open] img { transform: scale(.94); }
+.pocket-card details[open] .pocket-toggle { transform: rotate(45deg); }
+.pocket-description { padding: 0 20px 16px; animation: pocket-rise 280ms ease both; }
+.pocket-description small { display: block; margin-bottom: 8px; }
+.pocket-description a { min-height: 44px; }
+@keyframes pocket-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .farm-route-grid .pocket-card img, .pocket-toggle { transition: none; }
+  .pocket-description { animation: none; }
+}
