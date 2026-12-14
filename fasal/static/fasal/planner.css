@@ -420,7 +420,7 @@ legend { padding-right: 12px; font-weight: 600; }
   .scroll-reveal.motion-left { --motion-x: -28px; }
   .scroll-reveal.motion-right { --motion-x: 28px; }
   .scroll-reveal.motion-rise { --motion-x: 0px; }
-  .scroll-reveal.motion-pending { opacity: 0; transform: translate3d(var(--motion-x, 0px), 22px, 0); }
+  .scroll-reveal.motion-pending { opacity: 0; }
   .scroll-reveal.motion-visible {
     animation: scroll-content-enter 720ms cubic-bezier(.2, .72, .2, 1) both;
     animation-delay: var(--motion-delay, 0ms);

@@ -24,13 +24,22 @@
   const observer = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       if (entry.isIntersecting) reveal(entry.target);
+      else reset(entry.target);
     }
-  }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+  }, { threshold: 0, rootMargin: '32px 0px 32px 0px' });
 
   function reveal(element) {
+    if (element.classList.contains('motion-resting') ||
+        element.classList.contains('motion-visible')) return;
     element.classList.remove('motion-pending');
     element.classList.add('motion-visible');
-    observer.unobserve(element);
+  }
+
+  function reset(element) {
+    if (element.classList.contains('motion-pending') ||
+        element.contains(document.activeElement)) return;
+    element.classList.remove('motion-visible', 'motion-resting');
+    element.classList.add('motion-pending');
   }
 
   for (const [selector, direction] of groups) {
@@ -38,9 +47,10 @@
       if (seen.has(element)) return;
       seen.add(element);
       const bounds = element.getBoundingClientRect();
-      // Keep the first screen immediately readable, including deep links.
-      if (bounds.top < window.innerHeight * 0.86) return;
-      element.classList.add('scroll-reveal', 'motion-pending', `motion-${direction}`);
+      // First-screen content starts visible, then participates on later scrolls.
+      const initialState = bounds.top < window.innerHeight * 0.86 && bounds.bottom > 0
+        ? 'motion-resting' : 'motion-pending';
+      element.classList.add('scroll-reveal', initialState, `motion-${direction}`);
       element.style.setProperty('--motion-delay', `${Math.min(index % 4, 3) * 70}ms`);
       observer.observe(element);
     });
