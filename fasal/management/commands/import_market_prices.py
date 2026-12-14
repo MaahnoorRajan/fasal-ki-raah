@@ -45,12 +45,12 @@ class Command(BaseCommand):
         if not records:
             raise CommandError("Price import failed: no observations found.")
         with transaction.atomic():
-            for item in records:
-                MarketPrice.objects.update_or_create(
-                    source=item.source, crop=item.crop, market=item.market,
-                    period=item.period, price_type=item.price_type,
-                    defaults={name: getattr(item, name) for name in (
-                        "frequency", "original_price", "original_unit", "pkr_per_kg",
-                    )},
-                )
+            MarketPrice.objects.bulk_create(
+                records,
+                batch_size=200,
+                update_conflicts=True,
+                update_fields=["frequency", "original_price", "original_unit", "pkr_per_kg"],
+                unique_fields=["source", "crop", "market", "period", "price_type"],
+            )
         self.stdout.write(self.style.SUCCESS(f"Imported {len(records)} price observations."))
+
