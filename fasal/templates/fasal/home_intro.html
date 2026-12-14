@@ -7,15 +7,13 @@
       <h2 id="quick-title">Plan your shipment</h2>
       {% for field in quick_fields %}<div class="field">{{ field.label_tag }}{{ field }}</div>{% endfor %}
       <div class="hero-actions">
-      <button class="button-primary" type="submit">Find transportation <span aria-hidden="true">→</span></button>
+      <button class="button-primary" type="submit">Find transportation</button>
       <a class="text-action" href="{% if offline %}#practice{% else %}{% url 'visitor-demo' %}{% endif %}">Try the demo</a>
       </div>
       {% if not offline %}<button class="date-shortcut" type="submit" formaction="{% url 'planner' %}#id_travel_date">Search by trip date</button>{% endif %}
     </form>
   </div>
   <div class="hero-art">
-    <span class="hero-grain hero-grain-left" aria-hidden="true">{% include "fasal/wheat_icon.html" %}</span>
-    <span class="hero-grain hero-grain-right" aria-hidden="true">{% include "fasal/wheat_icon.html" %}</span>
     <img src="{% static 'fasal/harvest-crate.webp' %}" width="1040" height="693" fetchpriority="high" alt="A wooden crate of potatoes, onions and fresh produce with ears of wheat">
   </div>
 </section>
