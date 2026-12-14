@@ -6,6 +6,10 @@ Working Urdu name for ReturnRoad. A student project by Maahnoor Rajan exploring 
 
 **Try it:** download [Open Fasal Ki Raah.html](Open%20Fasal%20Ki%20Raah.html) for the fictional examples. In the [local Django app](docs/RUN-DEMO.md), drivers can post trips and accept requests from their dashboard. Farmers can search by date, route, weight and deadline, then sign in to request space and check its status. Acceptance reserves the requested weight for the whole trip.
 
+**New to the site?** Choose **Try the demo** on the homepage to practice a 150 kg shipment without an account. The guide includes Urdu instructions and works in the offline download. On the Django site, open `/demo/` to watch the narrated walkthrough with optional Urdu subtitles.
+
+[**Watch or download the walkthrough (MP4)**](https://raw.githubusercontent.com/MaahnoorRajan/fasal-ki-raah/main/fasal/static/fasal/walkthrough.mp4) · [Urdu subtitles (WebVTT)](fasal/static/fasal/walkthrough-ur.vtt). The updated video uses captures of the current website and its no-account practice flow to explain planning, comparison, request, acceptance, collection, and delivery. Routes, rates, and bookings in the walkthrough are fictional examples; the video does not show a live shipment.
+
 Bookings now support cancellation before collection, driver-recorded collection and sender-confirmed delivery. Cancellation releases the reservation once. Each change records the account and time, and accepted bookings retain their route, schedule and freight quote. Delivery confirmation currently relies on the sender checking with their recipient.
 
 The [hosting guide](docs/DEPLOYMENT.md) covers the WSGI entry point, environment settings, static files and persistent database storage. Hosting and real shipment trials remain to be completed.
