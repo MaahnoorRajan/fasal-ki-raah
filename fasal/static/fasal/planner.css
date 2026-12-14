@@ -391,3 +391,70 @@ legend { padding-right: 12px; font-weight: 600; }
 .pocket-card.is-expanded .pocket-description { opacity: 1; visibility: visible; transform: translateY(0); }
 @media (max-width: 740px) { .pocket-card { height: 370px; } .pocket-image { height: 300px; } .pocket-card.is-expanded .pocket-image { height: 160px; } }
 @media (prefers-reduced-motion: reduce) { .pocket-image, .pocket-description { transition: none; } }
+
+/* Quiet interaction and harvest motion. */
+@media (prefers-reduced-motion: no-preference) {
+  button:not(:disabled):not(.pocket-trigger):not(.date-shortcut),
+  .button-primary,
+  .account-links .nav-action {
+    transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+  }
+  button:not(:disabled):not(.pocket-trigger):not(.date-shortcut):hover,
+  .button-primary:hover,
+  .account-links .nav-action:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px #103f4026;
+  }
+  button:not(:disabled):not(.pocket-trigger):not(.date-shortcut):active,
+  .button-primary:active,
+  .account-links .nav-action:active {
+    transform: translateY(0);
+    box-shadow: none;
+  }
+  input:not([type="checkbox"]), select, textarea {
+    transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+  }
+  .farm-services svg {
+    transition: transform 180ms ease;
+  }
+  .farm-services a:hover svg, .farm-services a:focus-visible svg {
+    transform: translateY(-3px);
+  }
+  .plan-grid .trip {
+    transition: background-color 180ms ease, border-color 180ms ease;
+  }
+  .hero-art img {
+    animation: harvest-arrive 750ms ease-out both;
+  }
+  .hero-grain {
+    animation: grain-sway 9s ease-in-out infinite alternate;
+  }
+  .hero-grain-right { animation-delay: -4s; }
+}
+input:not([type="checkbox"]):not([aria-invalid="true"]):hover,
+select:not([aria-invalid="true"]):hover,
+textarea:not([aria-invalid="true"]):hover { border-color: var(--leaf); }
+.quick-shipment :is(input, select):focus-visible {
+  background: #fffdf8;
+  box-shadow: inset 1px 2px 4px #4e443219, 0 0 0 3px #07585b24;
+}
+.hero-grain {
+  position: absolute;
+  z-index: 0;
+  color: var(--leaf);
+  opacity: .18;
+  pointer-events: none;
+  transform-origin: 50% 90%;
+}
+.hero-grain .wheat-icon { width: 60px; height: 72px; }
+.hero-grain-left { left: 3%; bottom: 9%; }
+.hero-grain-right { right: 5%; top: 9%; }
+.hero-art img { position: relative; z-index: 1; }
+@keyframes harvest-arrive {
+  from { opacity: 0; transform: translateY(18px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes grain-sway {
+  from { transform: rotate(-5deg); }
+  to { transform: rotate(5deg); }
+}
