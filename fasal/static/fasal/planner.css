@@ -413,21 +413,21 @@ legend { padding-right: 12px; font-weight: 600; }
   input:not([type="checkbox"]), select, textarea {
     transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
   }
-  .farm-services svg {
-    transition: transform 180ms ease;
+  .farm-services svg { transition: transform 180ms ease; }
+  .farm-services a:hover svg, .farm-services a:focus-visible svg { transform: translateY(-3px); }
+  .plan-grid .trip { transition: background-color 180ms ease, border-color 180ms ease; }
+  /* Staggered content and image entrances inspired by the Aardvark scroll study. */
+  .scroll-reveal.motion-left { --motion-x: -28px; }
+  .scroll-reveal.motion-right { --motion-x: 28px; }
+  .scroll-reveal.motion-rise { --motion-x: 0px; }
+  .scroll-reveal.motion-pending { opacity: 0; transform: translate3d(var(--motion-x, 0px), 22px, 0); }
+  .scroll-reveal.motion-visible {
+    animation: scroll-content-enter 720ms cubic-bezier(.2, .72, .2, 1) both;
+    animation-delay: var(--motion-delay, 0ms);
   }
-  .farm-services a:hover svg, .farm-services a:focus-visible svg {
-    transform: translateY(-3px);
-  }
-  .plan-grid .trip {
-    transition: background-color 180ms ease, border-color 180ms ease;
-  }
-  .reveal-section {
-    transition: opacity 600ms ease, transform 600ms cubic-bezier(.2, .7, .2, 1);
-  }
-  .reveal-section.reveal-pending {
-    opacity: 0;
-    transform: translateY(16px);
+  @keyframes scroll-content-enter {
+    from { opacity: 0; transform: translate3d(var(--motion-x, 0px), 22px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
   }
 }
 input:not([type="checkbox"]):not([aria-invalid="true"]):hover,
@@ -437,3 +437,4 @@ textarea:not([aria-invalid="true"]):hover { border-color: var(--leaf); }
   background: #fffdf8;
   box-shadow: inset 1px 2px 4px #4e443219, 0 0 0 3px #07585b24;
 }
+
