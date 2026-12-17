@@ -2,14 +2,14 @@
 
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-555b84) ![Backend](https://img.shields.io/badge/Backend-Django%205.2-36667c) ![Database](https://img.shields.io/badge/Database-PostgreSQL%20%7C%20SQLite-476a5b) ![Frontend](https://img.shields.io/badge/Frontend-HTML%20%C2%B7%20CSS%20%C2%B7%20JavaScript-765040)
 
-Fasal Ki Raah is a student-built farm-to-market transport prototype for Sindh and Punjab, Pakistan. It explores a simple question: could a farmer with a small crop load use spare space on a vehicle already travelling toward the mandi instead of hiring the whole vehicle? Farmers can compare example freight and buyer offers, while drivers can list trips and respond to space requests. The figures in the public examples are illustrative, not live transport or crop quotes.
+Fasal Ki Raah is a student-built farm-to-market transport prototype for Sindh and Punjab, Pakistan. It explores a simple question: could a farmer with a small crop load use spare space on a vehicle already travelling toward the mandi instead of hiring the whole vehicle? Farmers can compare example transport costs and buyer offers, while drivers can list trips and respond to space requests. The figures in the public examples are illustrative, not live transport or crop quotes.
 
 ![Fasal Ki Raah homepage with the shipment planner and produce illustration](docs/homepage.jpg)
 
 ## Using the website
 
 - **Plan a shipment.** Choose pickup and destination points, load weight and latest arrival time. Leave the date blank to explore fictional trips; enter a date to search posted driver listings.
-- **Compare transport options.** See a farm-gate sale, a whole-vehicle hire and compatible shared trips side by side. The estimate deducts freight, fees and any expected unsold produce from the sale value.
+- **Compare transport options.** See a farm-gate sale, a whole-vehicle hire and compatible shared trips side by side. The estimate deducts transport costs, fees and any expected unsold produce from the sale value.
 - **Compare buyer offers.** Enter your own farm and mandi buyer quotes to see the amount you might keep after transport and market costs. The [price reference](data/README.md) provides historical context, not today's farm-gate quote.
 - **Try the guided demo.** Walk through a 150 kg potato shipment from the farmer's and driver's perspectives without an account. The [narrated walkthrough](fasal/static/fasal/walkthrough.mp4) shows the current interface and offers [Urdu subtitles](fasal/static/fasal/walkthrough-ur.vtt).
 - **Post and request space.** In the Django site, a driver can post a trip with a route, time, spare kilograms and rate. A signed-in farmer can request space. Driver acceptance reserves the requested weight; the booking records collection, delivery or cancellation.
@@ -43,7 +43,7 @@ Open [the local website](http://127.0.0.1:8765/). The [run guide](docs/RUN-DEMO.
 | `docs/` | Setup, deployment, research notes and the [project plan](docs/PROJECT-PLAN.md) |
 | `tools/` | Offline preview export and checks |
 
-The [deployment guide](docs/DEPLOYMENT.md) covers environment settings and database storage. The [discovery kit](docs/DISCOVERY.md), [potato case study](docs/POTATO-CASE.md) and [freight benchmarks](docs/FREIGHT-BENCHMARKS.md) separate research from assumptions in the interface.
+The [deployment guide](docs/DEPLOYMENT.md) covers environment settings and database storage. The [discovery kit](docs/DISCOVERY.md), [potato case study](docs/POTATO-CASE.md) and [transport cost examples](docs/FREIGHT-BENCHMARKS.md) separate research from assumptions in the interface.
 
 ## Status and credits
 

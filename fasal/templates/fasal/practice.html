@@ -19,7 +19,7 @@
       <button hidden type="button" data-next>Find a matching trip</button>
     </div>
     <div class="practice-stop">
-      <p class="step-role">2 of 6 · Farmer</p><h3 tabindex="-1">Check the freight</h3>
+      <p class="step-role">2 of 6 · Farmer</p><h3 tabindex="-1">Check the transport cost</h3>
       <p>This example van has enough room and arrives before your deadline. On a driver listing, sign in and choose <strong>Request space</strong>. If the driver shares a number, <strong>Contact driver</strong> prepares a WhatsApp draft.</p>
       <div class="practice-ticket"><strong>PKR 1,500 for this load</strong><span>150 kg × PKR 10/kg · 500 kg spare · Arrives 10:30</span></div>
       <button hidden type="button" data-next>Request 150 kg</button>
@@ -32,8 +32,8 @@
     </div>
     <div class="practice-stop">
       <p class="step-role">4 of 6 · Driver</p><h3 tabindex="-1">Collect the potatoes</h3>
-      <p>Check the booking for the agreed route, time and freight. Arrange pickup and payment directly. When the crop is in the vehicle, open the booking and mark it collected.</p>
-      <div class="practice-ticket"><strong>Accepted · 150 kg reserved</strong><span>350 kg left on the van · PKR 1,500 agreed freight</span></div>
+      <p>Check the booking for the agreed route, time and transport cost. Arrange pickup and payment directly. When the crop is in the vehicle, open the booking and mark it collected.</p>
+      <div class="practice-ticket"><strong>Accepted · 150 kg reserved</strong><span>350 kg left on the van · PKR 1,500 agreed transport cost</span></div>
       <button hidden type="button" data-next>Mark crop collected</button>
     </div>
     <div class="practice-stop">
@@ -45,7 +45,7 @@
     <div class="practice-stop">
       <p class="step-role">6 of 6 · Complete</p><h3 tabindex="-1">Your practice load arrived</h3>
       <p>The booking history records each handover. In the website you can also cancel a request before collection, which frees any reserved space.</p>
-      <div class="practice-ticket"><strong>Delivered · 150 kg</strong><span>Okara → Sahiwal mandi · PKR 1,500 example freight</span></div>
+      <div class="practice-ticket"><strong>Delivered · 150 kg</strong><span>Okara → Sahiwal mandi · PKR 1,500 example transport cost</span></div>
       <a class="button-primary" href="{% if offline %}#planner{% else %}{% url 'planner' %}?example=punjab#planner{% endif %}">Open the shipment planner</a>
       {% if not offline %}<a class="driver-entry" href="{% url 'driver-trips' %}">Post a driver trip</a>{% endif %}
     </div>

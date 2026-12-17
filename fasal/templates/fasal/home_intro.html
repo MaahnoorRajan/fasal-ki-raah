@@ -20,16 +20,16 @@
 <nav class="wrap farm-services" aria-label="Farm transport services">
 {% if not offline %}<a href="{% url 'driver-trips' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h12v11H3z M15 9h4l3 4v3h-7 M6 16a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M16 16a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/></svg>Post a driver trip</a>
 <a href="{% url 'market-prices' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18 M5 16v-5h3v5z M11 16V7h3v9z M17 16V3h3v13z"/></svg>Check crop prices</a>
-<a href="{% url 'my-requests' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17H6z M9 2h6v4H9z M9 13l2 2 4-5"/></svg>View your requests</a>{% else %}<a href="#planner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h12v11H3z M15 9h4l3 4v3h-7 M6 16a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M16 16a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/></svg>Compare freight</a>{% endif %}
+<a href="{% url 'my-requests' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17H6z M9 2h6v4H9z M9 13l2 2 4-5"/></svg>View your requests</a>{% else %}<a href="#planner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h12v11H3z M15 9h4l3 4v3h-7 M6 16a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M16 16a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/></svg>Compare transport costs</a>{% endif %}
 <a href="{% if offline %}#practice{% else %}{% url 'visitor-demo' %}{% endif %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v13H4z M10 9l5 3-5 3z"/></svg>Try a shipment</a>
 </nav>
 <section class="wrap farm-explainer" aria-labelledby="why-fasal">
   <div><h2 id="why-fasal">Why share a journey?</h2>
     <p class="farm-lead">A farmer with 150 kg of potatoes needs less than a third of a 500 kg pickup. Fasal Ki Raah helps farmers in Sindh and Punjab find room on vehicles already heading their way.</p>
     <div class="farm-reasons">
-      <div><h3>Compare your options</h3><p>See the freight for your load alongside a whole-vehicle quote and what a buyer offers at the farm gate.</p></div>
+      <div><h3>Compare your options</h3><p>See the transport cost for your load alongside a whole-vehicle quote and what a buyer offers at the farm gate.</p></div>
       <div><h3>Offer spare space</h3><p>Drivers list their stops, available kilos, arrival time and rate. Farmers can request the space their crop needs.</p></div>
-      <div><h3>Agree on the details</h3><p>Driver acceptance reserves the weight and records the agreed freight. Both sides can refer back to the booking.</p></div>
+      <div><h3>Agree on the details</h3><p>Driver acceptance reserves the weight and records the agreed transport cost. Both sides can refer back to the booking.</p></div>
       <div><h3>Follow the handover</h3><p>The driver records collection. The farmer confirms delivery after checking that the recipient has the crop.</p></div>
     </div>
   </div>
@@ -37,7 +37,7 @@
 </section>
 <section class="wrap farm-routes" aria-labelledby="example-title"><h2 id="example-title">Explore an example shipment</h2>
 <p>Try a fictional route, then adjust the weight and costs for your own comparison.</p>
-<div class="farm-route-grid"><article class="pocket-card"><div class="pocket-image"><img src="{% static 'fasal/potato-mandi.webp' %}" alt="" loading="lazy"></div><h3><button type="button" class="pocket-trigger" aria-expanded="false">Okara to Sahiwal mandi</button></h3><div class="pocket-description"><small>Punjab · Wholesale market</small><p>Compare shared freight with hiring a pickup for a 150 kg potato load.</p><a href="{% if offline %}#planner{% else %}{% url 'planner' %}?example=punjab{% endif %}" data-example="punjab" aria-label="Open example: Okara to Sahiwal mandi">Open example</a></div></article>
+<div class="farm-route-grid"><article class="pocket-card"><div class="pocket-image"><img src="{% static 'fasal/potato-mandi.webp' %}" alt="" loading="lazy"></div><h3><button type="button" class="pocket-trigger" aria-expanded="false">Okara to Sahiwal mandi</button></h3><div class="pocket-description"><small>Punjab · Wholesale market</small><p>Compare shared transport costs with hiring a pickup for a 150 kg potato load.</p><a href="{% if offline %}#planner{% else %}{% url 'planner' %}?example=punjab{% endif %}" data-example="punjab" aria-label="Open example: Okara to Sahiwal mandi">Open example</a></div></article>
 <article class="pocket-card"><div class="pocket-image"><img src="{% static 'fasal/crop-warehouse.webp' %}" alt="" loading="lazy"></div><h3><button type="button" class="pocket-trigger" aria-expanded="false">Okara to Sahiwal warehouse</button></h3><div class="pocket-description"><small>Punjab · Storage</small><p>Include handling and storage fees when planning a shipment for a later sale.</p><a href="{% if offline %}#planner{% else %}{% url 'planner' %}?example=warehouse{% endif %}" data-example="warehouse" aria-label="Open example: Okara to Sahiwal warehouse">Open example</a></div></article>
 <article class="pocket-card"><div class="pocket-image"><img src="{% static 'fasal/sindh-market.webp' %}" alt="" loading="lazy"></div><h3><button type="button" class="pocket-trigger" aria-expanded="false">Karachi to Hyderabad mandi</button></h3><div class="pocket-description"><small>Sindh · Wholesale market</small><p>See how the arrival deadline affects which trips can carry your crop.</p><a href="{% if offline %}#planner{% else %}{% url 'planner' %}?example=sindh{% endif %}" data-example="sindh" aria-label="Open example: Karachi to Hyderabad mandi">Open example</a></div></article></div>
 </section>

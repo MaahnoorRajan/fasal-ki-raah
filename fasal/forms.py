@@ -68,7 +68,7 @@ class OfferCheckForm(forms.Form):
     weight = forms.DecimalField(label="Load (kg)", min_value=Decimal("0.01"), max_digits=7, decimal_places=2)
     farm = forms.DecimalField(label="Farm buyer offers (PKR/kg)", min_value=0, max_digits=8, decimal_places=2)
     mandi = forms.DecimalField(label="Mandi buyer offers (PKR/kg)", min_value=0, max_digits=8, decimal_places=2)
-    freight = forms.DecimalField(label="Freight for the whole load (PKR)", min_value=0, max_digits=10, decimal_places=2)
+    freight = forms.DecimalField(label="Cost to transport the whole load (PKR)", min_value=0, max_digits=10, decimal_places=2)
     fees = forms.DecimalField(label="Loading and market fees (PKR)", min_value=0, max_digits=10, decimal_places=2)
     unsold = forms.DecimalField(label="Expected unsold (kg)", min_value=0, max_digits=7, decimal_places=2)
 
@@ -93,7 +93,7 @@ class DriverTripForm(forms.Form):
         ),
     )
     spare_kg = forms.IntegerField(label="Spare capacity (kg)", min_value=1, max_value=10000)
-    rate_per_kg = forms.IntegerField(label="Freight rate (PKR/kg)", min_value=1, max_value=10000)
+    rate_per_kg = forms.IntegerField(label="Transport cost (PKR/kg)", min_value=1, max_value=10000)
     share_phone = forms.BooleanField(
         label="Show my WhatsApp number to anyone searching for a matching trip", required=False,
     )

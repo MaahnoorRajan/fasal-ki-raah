@@ -3,7 +3,7 @@
 {% block content %}
 <section class="panel">
   <h1>Is the mandi offer worth the trip?</h1>
-  <p>Compare what each buyer will pay for your load after freight, fees and unsold produce.</p>
+  <p>Compare what each buyer will pay for your load after transport costs, fees and unsold produce.</p>
   <form method="post" action="#offer-result">
     {% csrf_token %}
     <div class="fields">{% for field in offer_form %}<div class="field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}</div>

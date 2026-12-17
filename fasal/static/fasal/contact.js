@@ -26,7 +26,7 @@
     phone.value = listedPhone || "";
     phone.readOnly = Boolean(listedPhone);
     note.textContent = listedPhone ? "This driver chose to share their number. Review your inquiry before opening WhatsApp." : demoNote;
-    message.value = `Assalam-o-alaikum. Do you have room for ${weight} kg of potatoes from ${pickup} to ${dropoff}? I need arrival by ${arrival} Pakistan time${date ? " on " + date : ""}. Please confirm the date, available space, pickup point and total freight in PKR, including any loading charges.`;
+    message.value = `Assalam-o-alaikum. Do you have room for ${weight} kg of potatoes from ${pickup} to ${dropoff}? I need arrival by ${arrival} Pakistan time${date ? " on " + date : ""}. Please confirm the date, available space, pickup point and total transport cost in PKR, including any loading charges.`;
     dialog.showModal();
   });
   document.getElementById("close-carrier").addEventListener("click", () => dialog.close());

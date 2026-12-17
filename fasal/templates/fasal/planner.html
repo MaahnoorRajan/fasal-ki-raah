@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Plan shared crop transport in Sindh and Punjab. Compare freight, explore example routes, and request spare space on a driver’s trip.">
+  <meta name="description" content="Plan shared crop transport in Sindh and Punjab. Compare transport costs, explore example routes, and request spare space on a driver’s trip.">
   <title>Trip planner · Fasal Ki Raah</title>
   <link rel="icon" type="image/svg+xml" href="{% static 'fasal/wheat.svg' %}">
   <link rel="stylesheet" href="{% static 'fasal/planner.css' %}?v=20261214b">
@@ -83,9 +83,9 @@
                 <article class="trip">
                   <div class="trip-head"><h3>{{ result.trip.name }}</h3><span class="fit">Route fits</span></div>
                   <p>Arrives {{ result.arrival|time:"H:i" }} · {{ result.trip.spare_kg }} kg spare</p>
-                  <p><strong>PKR {{ result.freight|floatformat:"2g" }} shared freight</strong> · PKR {{ result.trip.rate_per_kg }}/kg
+                  <p><strong>PKR {{ result.freight|floatformat:"2g" }} shared transport cost</strong> · PKR {{ result.trip.rate_per_kg }}/kg
                     {% if result.hire_saving is not None %}
-                      <br>{% if result.hire_saving > 0 %}PKR {{ result.hire_saving|floatformat:"2g" }} less than whole hire{% elif result.hire_saving == 0 %}Same cost as whole hire{% else %}Shared freight costs more than whole hire{% endif %}
+                      <br>{% if result.hire_saving > 0 %}PKR {{ result.hire_saving|floatformat:"2g" }} less than whole hire{% elif result.hire_saving == 0 %}Same cost as whole hire{% else %}Sharing costs more than hiring the whole vehicle{% endif %}
                     {% endif %}
                   </p>
                   <div class="trip-estimate">
@@ -115,7 +115,7 @@
               </ul>
             </details>
           {% endif %}
-          <p class="calculation-note">Estimate = value of sold produce − freight − fees. Freight covers the whole load. The warehouse case assumes a later sale; include storage fees if applicable. Production costs and buyer availability are outside this estimate.</p>
+          <p class="calculation-note">Estimate = value of sold produce − transport cost − fees. Transport cost is based on the whole load. The warehouse case assumes a later sale; include storage fees if applicable. Production costs and buyer availability are outside this estimate.</p>
         {% else %}
           <p class="empty"><a href="#shipment">Review your shipment details</a> to see a comparison.</p>
         {% endif %}
@@ -150,7 +150,7 @@
       </details>
       <details class="rate-notes">
         <summary>How much money would I keep after selling my crop?</summary>
-        <p>For a mandi sale, multiply the kilos you expect to sell by the buyer’s price per kilo, then subtract freight and handling fees. You pay freight on every kilo you load, including produce that goes unsold. For a farm-gate sale, the buyer collects the whole load at the farm price you enter.</p>
+        <p>For a mandi sale, multiply the kilos you expect to sell by the buyer’s price per kilo, then subtract transport costs and handling fees. You pay to transport every kilo you load, including produce that goes unsold. For a farm-gate sale, the buyer collects the whole load at the farm price you enter.</p>
       </details>
       <details class="rate-notes">
         <summary>How do I compare my own prices?</summary>
@@ -182,4 +182,3 @@
   {% if offline %}<script src="{% static 'fasal/practice.js' %}" defer></script>{% endif %}
 </body>
 </html>
-

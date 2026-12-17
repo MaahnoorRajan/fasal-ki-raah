@@ -67,11 +67,11 @@
   function tripCard({trip, arrival, mandi, difference, freight, saving}, data) {
     const comparison = saving === null ? "" : saving > 0
       ? `<br>PKR ${number(saving)} less than whole hire`
-      : saving === 0 ? "<br>Same cost as whole hire" : "<br>Shared freight costs more than whole hire";
+      : saving === 0 ? "<br>Same cost as whole hire" : "<br>Sharing costs more than hiring the whole vehicle";
     return `<article class="trip">
       <div class="trip-head"><h3>${trip.name}</h3><span class="fit">Route fits</span></div>
       <p>Arrives ${arrival} · ${trip.spare_kg} kg spare</p>
-      <p><strong>PKR ${number(freight)} shared freight</strong> · PKR ${trip.rate_per_kg}/kg${comparison}</p>
+      <p><strong>PKR ${number(freight)} shared transport cost</strong> · PKR ${trip.rate_per_kg}/kg${comparison}</p>
       <div class="trip-estimate">
         <div><small>Estimated amount you keep</small><strong>PKR ${number(mandi)}</strong></div>
         <span class="delta ${difference < 0 ? "lower" : ""}">${difference > 0 ? "+" : ""}${number(difference)} vs farm gate</span>
@@ -99,7 +99,7 @@
       ${rejected.length ? `<details class="rejected"><summary>${count(rejected.length)} excluded · see why</summary><ul>
       ${rejected.map(({trip, rejection}) => `<li><strong>${trip.name}</strong><span>${rejection}</span></li>`).join("")}
       </ul></details>` : ""}
-      <p class="calculation-note">Estimate = value of sold produce − freight − fees. Freight covers the whole load. The warehouse case assumes a later sale; include storage fees if applicable. Production costs and buyer availability are outside this estimate.</p>`;
+      <p class="calculation-note">Estimate = value of sold produce − transport cost − fees. Transport cost is based on the whole load. The warehouse case assumes a later sale; include storage fees if applicable. Production costs and buyer availability are outside this estimate.</p>`;
   }
 
   const dropoffInput = form.elements.dropoff;

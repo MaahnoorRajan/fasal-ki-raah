@@ -10,7 +10,7 @@
     <h3>Accepted transport details</h3>
     <p>{{ booking.agreement.pickup }} → {{ booking.agreement.dropoff }}</p>
     <p>Departure {{ agreed_departure|date:"j M Y, H:i" }} · Arrival {{ agreed_arrival|date:"j M Y, H:i" }} (Pakistan time)</p>
-    <p>PKR {{ booking.agreement.rate_per_kg }}/kg · Freight PKR {{ booking.agreement.freight_pkr }}</p>
+    <p>PKR {{ booking.agreement.rate_per_kg }}/kg · Transport cost PKR {{ booking.agreement.freight_pkr }}</p>
     <p>Arrange loading, unloading and payment directly with the other party.</p>
   {% endif %}
   {% if booking.can_cancel %}
