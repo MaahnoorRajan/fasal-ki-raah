@@ -6,10 +6,10 @@
   <h2>{{ trip.pickup }} → {{ trip.dropoff }}</h2>
   <p>Departs {{ trip.departure|date:"j M Y, H:i" }} · Arrives {{ trip.arrival|date:"H:i" }} (Pakistan time)</p>
   {% if space_request %}
-    <p>{{ space_request.weight_kg }} kg requested · <strong>{{ space_request.display_status }}</strong></p>
+    <p>{{ space_request.weight_kg|floatformat:"-1g" }} kg requested · <strong>{{ space_request.display_status }}</strong></p>
     <p><a href="{% url 'booking-detail' space_request.pk %}">View booking and next steps</a></p>
     {% if space_request.status == "accepted" %}
-      <p>The driver reserved {{ space_request.weight_kg }} kg for your load.</p>
+      <p>The driver reserved {{ space_request.weight_kg|floatformat:"-1g" }} kg for your load.</p>
     {% elif space_request.status == "pending" and open_trip %}
       <p>The driver can see your request. Capacity stays available while requests are pending.</p>
     {% endif %}
@@ -21,7 +21,7 @@
   {% elif not available %}
     <p>All of the listed space on this trip is reserved.</p>
   {% else %}
-    <p>{{ trip.remaining_kg|floatformat:"-2" }} kg available · PKR {{ trip.rate_per_kg }}/kg</p>
+    <p>{{ trip.remaining_kg|floatformat:"-1g" }} kg available · PKR {{ trip.rate_per_kg }}/kg</p>
     {% if form %}
       <p>Your username and requested weight will appear on the driver's dashboard. Sending a request does not reserve space.</p>
       <form method="post" class="driver-form">

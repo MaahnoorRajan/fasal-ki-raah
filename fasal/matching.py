@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 from datetime import time
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 
 from matching_lab.match_routes import check_route
 
@@ -65,9 +65,10 @@ def evaluate_trip(shipment: Shipment, trip: Trip) -> Evaluation:
         return Evaluation(trip, rejection="Reaches the destination after your deadline.")
 
     # Shared freight uses loaded weight, even when some produce goes unsold.
-    freight = shipment.weight_kg * trip.rate_per_kg
-    farm_net = shipment.weight_kg * shipment.farm_price
-    mandi_net = shipment.saleable_kg * shipment.mandi_price - freight - shipment.handling_fees
+    freight = (shipment.weight_kg * trip.rate_per_kg).quantize(Decimal("1"), rounding=ROUND_HALF_UP)
+    farm_net = (shipment.weight_kg * shipment.farm_price).quantize(Decimal("1"), rounding=ROUND_HALF_UP)
+    mandi_sale = (shipment.saleable_kg * shipment.mandi_price).quantize(Decimal("1"), rounding=ROUND_HALF_UP)
+    mandi_net = mandi_sale - freight - shipment.handling_fees
     hire_saving = (shipment.hire_quote - freight
                    if shipment.hire_quote is not None and shipment.weight_kg <= 500 else None)
     return Evaluation(trip, arrival=arrival, mandi_net=mandi_net, difference=mandi_net - farm_net,

@@ -57,7 +57,7 @@ class PlannerTests(SimpleTestCase):
         self.assertContains(response, "Fictional demo")
         self.assertEqual([r.trip.name for r in response.context["matches"]], ["Morning goods van", "Shared pickup"])
         self.assertEqual(len(response.context["rejections"]), len(DEMO_TRIPS) - 2)
-        self.assertContains(response, "2,050.00")
+        self.assertContains(response, "PKR 2,050")
         self.assertContains(response, "350 kg of capacity would be unused")
         self.assertContains(response, "Prepare carrier message", count=2)
         self.assertNotContains(response, "Request space")
@@ -97,13 +97,22 @@ class PlannerTests(SimpleTestCase):
         self.assertEqual(response.context["matches"][0].mandi_net, Decimal("-1700"))
 
     def test_unsold_weight_cannot_exceed_load(self):
-        response = self.client.post(reverse("planner"), self.form_values(unsold_kg="150.01"))
+        response = self.client.post(reverse("planner"), self.form_values(unsold_kg="150.1"))
         self.assertContains(response, "Unsold weight cannot exceed the load weight.")
         self.assertNotContains(response, "Estimated proceeds after transport")
 
     def test_blank_unsold_weight_defaults_to_zero(self):
         response = self.client.post(reverse("planner"), self.form_values(unsold_kg=""))
         self.assertEqual(response.context["matches"][0].mandi_net, Decimal("2050"))
+
+    def test_tenths_of_a_kilo_work_and_prices_require_whole_pkr(self):
+        response = self.client.post(reverse("planner"), self.form_values(weight_kg="150.1"))
+        self.assertEqual(response.context["farm_net"], Decimal("1201"))
+        self.assertEqual(response.context["matches"][0].mandi_net, Decimal("2052"))
+        self.assertContains(response, "150.1 kg expected to sell")
+        self.assertContains(response, "PKR 2,052")
+        self.assertIn("weight_kg", self.client.post(reverse("planner"), self.form_values(weight_kg="150.12")).context["form"].errors)
+        self.assertIn("farm_price", self.client.post(reverse("planner"), self.form_values(farm_price="8.5")).context["form"].errors)
 
     def test_invalid_data_preserves_form_errors_without_results(self):
         response = self.client.post(reverse("planner"), self.form_values(dropoff=OKARA, weight_kg="0"))
@@ -155,7 +164,7 @@ class DriverListingTests(TestCase):
         response = self.search()
         self.assertContains(response, 'data-phone="923000000000"')
         self.assertContains(response, "Contact driver")
-        self.assertContains(response, "1,050.00")
+        self.assertContains(response, "PKR 1,050")
         self.assertContains(self.search(weight_kg="201"), "No driver listings fit")
         self.assertContains(self.search(latest_arrival="10:00"), "No driver listings fit")
         self.assertContains(self.search(travel_date=(timezone.localdate() + timedelta(days=2)).isoformat()),
@@ -189,6 +198,16 @@ class DriverListingTests(TestCase):
         self.assertIn("arrival", response.context["form"].errors)
         self.assertFalse(DriverTrip.objects.exists())
 
+    def test_driver_capacity_accepts_tenths_and_rate_requires_whole_pkr(self):
+        self.client.force_login(self.owner)
+        data = {**self.trip_data, "spare_kg": "200.5"}
+        self.assertRedirects(self.client.post(reverse("driver-trips"), data), reverse("driver-trips"))
+        self.assertEqual(DriverTrip.objects.get().spare_kg, Decimal("200.5"))
+        self.assertContains(self.search(weight_kg="200.5"), "Request space")
+        self.assertContains(self.search(weight_kg="200.6"), "No driver listings fit")
+        self.assertIn("spare_kg", self.client.post(reverse("driver-trips"), {**data, "spare_kg": "200.51"}).context["form"].errors)
+        self.assertIn("rate_per_kg", self.client.post(reverse("driver-trips"), {**data, "rate_per_kg": "7.5"}).context["form"].errors)
+
     def post_trip_for_edit(self):
         self.client.force_login(self.owner)
         self.assertRedirects(self.client.post(reverse("driver-trips"), self.trip_data), reverse("driver-trips"))
@@ -199,7 +218,7 @@ class DriverListingTests(TestCase):
         trip, edit = self.post_trip_for_edit()
         self.assertContains(self.client.get(reverse("driver-trips")), f'href="{edit}"')
         self.assertContains(self.client.get(edit), f'value="{self.day}T08:00"')
-        self.assertContains(self.search(), "1,050.00")
+        self.assertContains(self.search(), "PKR 1,050")
         changes = {**self.trip_data, "spare_kg": "100", "rate_per_kg": "8"}
         del changes["share_phone"]
         self.assertRedirects(self.client.post(edit, changes), reverse("driver-trips"))
@@ -209,7 +228,7 @@ class DriverListingTests(TestCase):
         self.assertEqual(trip.phone, "")
         self.assertContains(self.search(), "No driver listings fit")
         smaller = self.search(weight_kg="100")
-        self.assertContains(smaller, "800.00")
+        self.assertContains(smaller, "PKR 800")
         self.assertNotContains(smaller, "Contact driver")
 
     def test_only_owner_may_edit_and_withdrawn_listing_cannot_be_edited(self):
@@ -258,18 +277,18 @@ class DriverListingTests(TestCase):
         self.assertEqual(saved.sender.username, "grower-example")
         self.assertEqual(saved.weight_kg, Decimal("150"))
         self.assertEqual(saved.status, "pending")
-        self.assertContains(self.client.post(url, {"weight_kg": "125"}), "150.00 kg requested")
+        self.assertContains(self.client.post(url, {"weight_kg": "125"}), "150 kg requested")
         self.assertEqual(SpaceRequest.objects.count(), 1)
         self.assertContains(self.search(weight_kg="200"), "Request space")
         self.assertNotContains(self.client.get(reverse("driver-trips")), "Space requests")
 
         self.client.force_login(self.other)
         self.assertNotContains(self.client.get(reverse("driver-trips")), "grower-example")
-        self.assertNotContains(self.client.get(url), "150.00 kg requested")
+        self.assertNotContains(self.client.get(url), "150 kg requested")
         self.client.force_login(self.owner)
         dashboard = self.client.get(reverse("driver-trips"))
         self.assertContains(dashboard, "grower-example")
-        self.assertContains(dashboard, "150.00 kg · Pending")
+        self.assertContains(dashboard, "150 kg · Pending")
 
     def test_request_rechecks_capacity_and_rejects_own_or_closed_trip(self):
         trip, edit = self.post_trip_for_edit()
@@ -277,14 +296,14 @@ class DriverListingTests(TestCase):
         self.assertContains(self.client.post(url, {"weight_kg": "150"}), "This is your listing")
         self.client.post(edit, {**self.trip_data, "spare_kg": "100"})
         self.client.force_login(self.other)
-        response = self.client.post(url, {"weight_kg": "100.01"})
+        response = self.client.post(url, {"weight_kg": "100.1"})
         self.assertContains(response, "This trip does not have enough spare capacity")
         self.assertFalse(SpaceRequest.objects.exists())
         self.assertRedirects(self.client.post(url, {"weight_kg": "100"}), url)
 
         self.client.force_login(self.owner)
         self.client.post(reverse("withdraw-trip", args=[trip.pk]))
-        self.assertContains(self.client.get(reverse("driver-trips")), "100.00 kg · Closed")
+        self.assertContains(self.client.get(reverse("driver-trips")), "100 kg · Closed")
         self.client.force_login(self.other)
         self.assertContains(self.client.get(url), "Closed")
         self.client.logout()
@@ -301,7 +320,7 @@ class DriverListingTests(TestCase):
         trip, edit = self.post_trip_for_edit()
         grower = get_user_model().objects.create_user(username="first-grower")
         first = trip.space_requests.create(sender=grower, weight_kg=Decimal("150"))
-        second = trip.space_requests.create(sender=self.other, weight_kg=Decimal("50.01"))
+        second = trip.space_requests.create(sender=self.other, weight_kg=Decimal("50.1"))
         accept_first = reverse("accept-space-request", args=[trip.pk, first.pk])
         accept_second = reverse("accept-space-request", args=[trip.pk, second.pk])
         self.assertEqual(self.client.get(accept_first).status_code, 405)
@@ -317,7 +336,7 @@ class DriverListingTests(TestCase):
         self.assertContains(self.client.post(accept_second), "not enough remaining capacity", status_code=409)
         second.refresh_from_db()
         self.assertEqual(second.status, SpaceRequest.PENDING)
-        self.assertContains(self.search(weight_kg="50.01"), "No driver listings fit")
+        self.assertContains(self.search(weight_kg="50.1"), "No driver listings fit")
         self.assertContains(self.search(weight_kg="50"), "Request space")
 
         self.assertContains(self.client.post(edit, {**self.trip_data, "spare_kg": "149"}), "weight already reserved")
@@ -329,28 +348,28 @@ class DriverListingTests(TestCase):
         self.assertContains(self.client.get(reverse("driver-trips")), "60 kg available")
 
         self.client.force_login(grower)
-        self.assertContains(self.client.get(reverse("my-requests")), "150.00 kg · Accepted")
-        self.assertNotContains(self.client.get(reverse("my-requests")), "50.01")
+        self.assertContains(self.client.get(reverse("my-requests")), "150 kg · Accepted")
+        self.assertNotContains(self.client.get(reverse("my-requests")), "50.1")
         self.assertContains(self.client.get(reverse("request-space", args=[trip.pk])),
-                            "reserved 150.00 kg for your load")
+                            "reserved 150 kg for your load")
 
-    def test_fractional_requests_can_fill_the_last_hundredth_of_a_kg(self):
+    def test_fractional_requests_can_fill_the_last_tenth_of_a_kg(self):
         trip, _ = self.post_trip_for_edit()
         grower = get_user_model().objects.create_user(username="fractional-grower")
-        first = trip.space_requests.create(sender=grower, weight_kg=Decimal("199.99"))
+        first = trip.space_requests.create(sender=grower, weight_kg=Decimal("199.9"))
         self.assertRedirects(
             self.client.post(reverse("accept-space-request", args=[trip.pk, first.pk])), reverse("driver-trips"),
         )
         self.client.force_login(self.other)
-        self.assertContains(self.search(weight_kg="0.01"), "Request space")
+        self.assertContains(self.search(weight_kg="0.1"), "Request space")
         receipt = reverse("request-space", args=[trip.pk])
-        self.assertRedirects(self.client.post(receipt, {"weight_kg": "0.01"}), receipt)
+        self.assertRedirects(self.client.post(receipt, {"weight_kg": "0.1"}), receipt)
         last = trip.space_requests.get(sender=self.other)
         self.client.force_login(self.owner)
         self.assertRedirects(
             self.client.post(reverse("accept-space-request", args=[trip.pk, last.pk])), reverse("driver-trips"),
         )
-        self.assertContains(self.search(weight_kg="0.01"), "No driver listings fit")
+        self.assertContains(self.search(weight_kg="0.1"), "No driver listings fit")
         self.assertContains(self.client.get(reverse("driver-trips")), "0 kg available")
 
     def test_cannot_accept_request_after_withdrawal(self):
@@ -372,9 +391,9 @@ class DriverListingTests(TestCase):
 
     def test_cancellation_restores_capacity_once_and_cannot_be_accepted_again(self):
         trip, item, detail, accept = self.accepted_booking()
-        self.assertEqual(item.agreement["freight_pkr"], "1050.00")
+        self.assertEqual(item.agreement["freight_pkr"], "1050")
         self.client.force_login(self.other)
-        self.assertContains(self.client.get(detail), "Freight PKR 1050.00")
+        self.assertContains(self.client.get(detail), "Transport cost PKR 1,050")
         for _ in range(2):
             self.assertRedirects(self.client.post(detail, {"action": "cancel"}), detail)
         item.refresh_from_db()

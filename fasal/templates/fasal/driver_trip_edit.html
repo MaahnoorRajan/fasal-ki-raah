@@ -4,7 +4,7 @@
 <section class="panel driver-auth">
   <h1>Edit listing</h1>
   {% if reserved_kg %}
-    <p>{{ reserved_kg|floatformat:"-2" }} kg is reserved. You can update total capacity and WhatsApp sharing. The route, times and rate are fixed.</p>
+    <p>{{ reserved_kg|floatformat:"-1g" }} kg is reserved. You can update total capacity and WhatsApp sharing. The route, times and rate are fixed.</p>
   {% else %}
     <p>Update the trip details or change whether your WhatsApp number is shared.</p>
   {% endif %}

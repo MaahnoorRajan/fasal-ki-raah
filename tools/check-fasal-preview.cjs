@@ -3,7 +3,9 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 const html = fs.readFileSync("Open Fasal Ki Raah.html", "utf8");
 assert.match(html, /<style>/);
-assert.match(html, /2,050\.00/);
+assert.match(html, /PKR 2,050/);
+assert.match(html, /name="weight_kg"[^>]*step="0\.1"/);
+assert.match(html, /name="farm_price"[^>]*step="1"/);
 assert.doesNotMatch(html, /<script[^>]+src=|<link[^>]+stylesheet|csrfmiddlewaretoken/);
 const fixtures = html.match(/id="demo-trips">([\s\S]*?)<\/script>/)[1];
 const js = html.match(/<script id="offline-planner">\s*([\s\S]*?)<\/script>/)[1];
@@ -38,22 +40,28 @@ vm.runInNewContext(js, {
 });
 const submit = () => handlers.submit({preventDefault() {}});
 submit();
-assert.match(summary.innerHTML, /\+850\.00/);
-assert.match(summary.innerHTML, /3,500\.00 less than whole hire/);
+assert.match(summary.innerHTML, /\+850 vs farm gate/);
+assert.match(summary.innerHTML, /3,500 less than whole hire/);
 assert.match(summary.innerHTML, /350 kg of capacity would be unused/);
 assert.match(summary.innerHTML, /2 trips fit/);
 fields.set("unsold_kg", "20");
 submit();
 assert.match(summary.innerHTML, /130 kg expected to sell/);
-assert.match(summary.innerHTML, /PKR 1,550\.00/);
-assert.match(summary.innerHTML, /PKR 1,200\.00/);
+assert.match(summary.innerHTML, /PKR 1,550/);
+assert.match(summary.innerHTML, /PKR 1,200/);
 fields.set("unsold_kg", "150");
 submit();
-assert.match(summary.innerHTML, /PKR -1,700\.00/);
-fields.set("unsold_kg", "150.01");
+assert.match(summary.innerHTML, /PKR -1,700/);
+fields.set("unsold_kg", "150.1");
 submit();
 assert.match(unsold.message, /cannot exceed the load weight/);
 fields.set("unsold_kg", "");
+fields.set("weight_kg", "150.1");
+submit();
+assert.match(summary.innerHTML, /150\.1 kg expected to sell/);
+assert.match(summary.innerHTML, /PKR 2,052/);
+assert.match(summary.innerHTML, /PKR 1,201/);
+assert.match(summary.innerHTML, /\+851 vs farm gate/);
 fields.set("weight_kg", "550");
 fields.set("latest_arrival", "12:00");
 submit();
@@ -79,7 +87,11 @@ const carrierIds = Object.fromEntries(
 );
 carrierIds["carrier-form"].reset = () => {};
 carrierIds["carrier-dialog"].showModal = () => {};
-vm.runInNewContext(html.match(/<script>\s*([\s\S]*?)<\/script>/)[1], {
+const contactScript = [...html.matchAll(/<script>\s*([\s\S]*?)<\/script>/g)]
+  .map((match) => match[1])
+  .find((source) => source.includes('const dialog = document.getElementById("carrier-dialog")'));
+assert.ok(contactScript, "embedded contact script is present");
+vm.runInNewContext(contactScript, {
   document: {
     getElementById: (id) => carrierIds[id],
     addEventListener(event, callback) { carrierEvents[event] = callback; },

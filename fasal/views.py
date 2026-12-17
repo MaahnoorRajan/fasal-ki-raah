@@ -1,6 +1,6 @@
 from dataclasses import asdict
 from datetime import datetime
-from decimal import Decimal, ROUND_CEILING
+from decimal import Decimal, ROUND_CEILING, ROUND_HALF_UP
 from urllib.parse import urlencode
 
 from django.contrib.auth import login
@@ -34,11 +34,11 @@ def market_prices(request):
     if form.is_valid():
         values = form.cleaned_data
         sold = values["weight"] - values["unsold"]
-        farm_net = values["weight"] * values["farm"]
+        farm_net = (values["weight"] * values["farm"]).quantize(Decimal("1"), rounding=ROUND_HALF_UP)
         costs = values["freight"] + values["fees"]
-        mandi_net = sold * values["mandi"] - costs
+        mandi_net = (sold * values["mandi"]).quantize(Decimal("1"), rounding=ROUND_HALF_UP) - costs
         comparison = {
-            "threshold": ((farm_net + costs) / sold).quantize(Decimal("0.01"), rounding=ROUND_CEILING) if sold else None,
+            "threshold": ((farm_net + costs) / sold).quantize(Decimal("1"), rounding=ROUND_CEILING) if sold else None,
             "farm": farm_net, "mandi": mandi_net, "difference": abs(mandi_net - farm_net),
             "winner": "mandi" if mandi_net > farm_net else "farm" if farm_net > mandi_net else "tie",
         }
@@ -139,8 +139,9 @@ def planner(request, *, offline=False):
             )
         evaluations = [evaluate_trip(shipment, trip) for trip in trips]
         context.update(
-            farm_net=shipment.weight_kg * shipment.farm_price,
-            hire_net=(shipment.saleable_kg * shipment.mandi_price - shipment.handling_fees - shipment.hire_quote
+            farm_net=(shipment.weight_kg * shipment.farm_price).quantize(Decimal("1"), rounding=ROUND_HALF_UP),
+            hire_net=((shipment.saleable_kg * shipment.mandi_price).quantize(Decimal("1"), rounding=ROUND_HALF_UP)
+                      - shipment.handling_fees - shipment.hire_quote
                       if shipment.hire_quote is not None and shipment.weight_kg <= 500 else None),
             unused_kg=max(0, 500 - shipment.weight_kg),
             used_percent=shipment.weight_kg / 5,
@@ -243,7 +244,7 @@ def booking_agreement(trip, weight):
         "departure": timezone.localtime(trip.departure).isoformat(),
         "arrival": timezone.localtime(trip.arrival).isoformat(),
         "rate_per_kg": trip.rate_per_kg,
-        "freight_pkr": str(weight * trip.rate_per_kg),
+        "freight_pkr": str((weight * trip.rate_per_kg).quantize(Decimal("1"), rounding=ROUND_HALF_UP)),
     }
 
 

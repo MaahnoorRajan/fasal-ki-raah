@@ -13,6 +13,15 @@ from .models import MarketPrice
 
 
 class MarketPriceTests(TestCase):
+    def test_offer_comparison_uses_tenths_and_whole_rupees(self):
+        form = {"weight": "150.1", "farm": "8", "mandi": "25", "freight": "1501", "fees": "200", "unsold": "0"}
+        page = self.client.post(reverse("market-prices"), form)
+        self.assertContains(page, "PKR 1,201")
+        self.assertContains(page, "PKR 2,052")
+        self.assertContains(page, "PKR 20/kg")
+        invalid = self.client.post(reverse("market-prices"), {**form, "mandi": "25.5"})
+        self.assertIn("mandi", invalid.context["offer_form"].errors)
+
     def test_bundled_import_is_repeatable_and_keeps_unit_conversions(self):
         call_command("import_market_prices", stdout=StringIO())
         count = MarketPrice.objects.count()

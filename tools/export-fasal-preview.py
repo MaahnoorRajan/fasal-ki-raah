@@ -59,7 +59,12 @@ def encode(value):
 
 fixtures = json.dumps([asdict(trip) for trip in DEMO_TRIPS], default=encode).replace("<", "\\u003c")
 cases = json.dumps({name: asdict(case) for name, case in DEMO_CASES.items()}, default=encode).replace("<", "\\u003c")
-html = replace_once(html, '<link rel="stylesheet" href="/static/fasal/planner.css">', f"<style>\n{css}\n</style>")
+html, stylesheet_count = re.subn(
+    r'<link rel="stylesheet" href="/static/fasal/planner\.css(?:\?v=[^"]+)?">',
+    lambda _: f"<style>\n{css}\n</style>", html,
+)
+if stylesheet_count != 1:
+    raise RuntimeError("Expected one planner stylesheet")
 html = re.sub(r'<input type="hidden" name="csrfmiddlewaretoken" value="[^"]*">', "", html)
 html = replace_once(html, '<form id="shipment-form" method="post" action="/transport/#results">', '<form id="shipment-form" action="#results">')
 html = replace_once(html, '<a class="brand" href="/"', '<a class="brand" href="#home"')
@@ -70,9 +75,17 @@ html = replace_once(html, 'outside this estimate.</p>', 'outside this estimate.<
 html = replace_once(html, "Fictional demo. Example only. Routes, available capacity and shared rates are fictional. No bookings are made.",
                     "Offline demo. Routes, available capacity and shared rates are fictional. No bookings are made.")
 html = replace_once(html, '<script src="/static/fasal/contact.js" defer></script>', f"<script>\n{contact}\n</script>")
+reveal = (PROJECT / "fasal/static/fasal/reveal.js").read_text(encoding="utf-8-sig")
+html, reveal_count = re.subn(
+    r'<script src="/static/fasal/reveal\.js(?:\?v=[^"]+)?" defer></script>',
+    lambda _: f"<script>\n{reveal}\n</script>", html,
+)
+if reveal_count != 1:
+    raise RuntimeError("Expected one reveal script")
 practice = (PROJECT / "fasal/static/fasal/practice.js").read_text(encoding="utf-8")
 html = replace_once(html, '<script src="/static/fasal/practice.js" defer></script>', f'<script id="practice-guide">\n{practice}\n</script>')
 html = replace_once(html, "</body>", f'<script type="application/json" id="demo-trips">{fixtures}</script>\n<script type="application/json" id="demo-cases">{cases}</script>\n<script id="offline-planner">\n{script}\n</script>\n</body>')
 output = PROJECT / "Open Fasal Ki Raah.html"
+html = re.sub(r"(?m)^[ \t]+(?=\r?$)", "", html)
 output.write_text(html, encoding="utf-8")
 print(f"Created {output.name} ({output.stat().st_size} bytes)")

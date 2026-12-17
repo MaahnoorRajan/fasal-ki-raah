@@ -7,12 +7,14 @@ from django.utils import timezone
 from .demo_data import LOCATIONS
 
 STOPS = [(place, place) for place in LOCATIONS]
+WEIGHT_INPUT = forms.NumberInput(attrs={"step": "0.1", "inputmode": "decimal"})
+PRICE_INPUT = forms.NumberInput(attrs={"step": "1", "inputmode": "numeric"})
 
 
 class SpaceRequestForm(forms.Form):
     weight_kg = forms.DecimalField(
-        label="Load weight (kg)", min_value=Decimal("0.01"), max_value=10000,
-        max_digits=7, decimal_places=2,
+        label="Load weight (kg)", min_value=Decimal("0.1"), max_value=10000,
+        max_digits=7, decimal_places=1, widget=WEIGHT_INPUT,
     )
 
 
@@ -25,30 +27,30 @@ class ShipmentForm(forms.Form):
     pickup = forms.ChoiceField(label="Pickup point", choices=STOPS)
     dropoff = forms.ChoiceField(label="Destination", choices=STOPS)
     weight_kg = forms.DecimalField(
-        label="Load weight (kg)", min_value=Decimal("0.01"), max_value=10000,
-        max_digits=7, decimal_places=2,
+        label="Load weight (kg)", min_value=Decimal("0.1"), max_value=10000,
+        max_digits=7, decimal_places=1, widget=WEIGHT_INPUT,
     )
     latest_arrival = forms.TimeField(
         label="Arrive by (Pakistan time)", input_formats=["%H:%M"],
         widget=forms.TimeInput(format="%H:%M", attrs={"type": "time"}),
     )
     farm_price = forms.DecimalField(
-        label="Farm-gate offer (PKR/kg)", min_value=0, max_digits=8, decimal_places=2,
+        label="Farm-gate offer (PKR/kg)", min_value=0, max_digits=8, decimal_places=0, widget=PRICE_INPUT,
     )
     mandi_price = forms.DecimalField(
-        label="Expected sale price (PKR/kg)", min_value=0, max_digits=8, decimal_places=2,
+        label="Expected sale price (PKR/kg)", min_value=0, max_digits=8, decimal_places=0, widget=PRICE_INPUT,
     )
     handling_fees = forms.DecimalField(
-        label="Loading, market or storage fees (PKR)", min_value=0, max_digits=10, decimal_places=2,
+        label="Loading, market or storage fees (PKR)", min_value=0, max_digits=10, decimal_places=0, widget=PRICE_INPUT,
     )
     unsold_kg = forms.DecimalField(
         label="Expected unsold after transport (kg)", min_value=0, max_value=10000,
-        max_digits=7, decimal_places=2, required=False,
+        max_digits=7, decimal_places=1, required=False, widget=WEIGHT_INPUT,
         help_text="Include damaged, rejected, or unsold produce that earns nothing.",
     )
     hire_quote = forms.DecimalField(
         label="Whole 500 kg pickup quote (PKR)", min_value=0, max_digits=10,
-        decimal_places=2, required=False,
+        decimal_places=0, required=False, widget=PRICE_INPUT,
         help_text="Example only. Replace it with a quote for the same route and load.",
     )
 
@@ -65,12 +67,12 @@ class ShipmentForm(forms.Form):
 
 
 class OfferCheckForm(forms.Form):
-    weight = forms.DecimalField(label="Load (kg)", min_value=Decimal("0.01"), max_digits=7, decimal_places=2)
-    farm = forms.DecimalField(label="Farm buyer offers (PKR/kg)", min_value=0, max_digits=8, decimal_places=2)
-    mandi = forms.DecimalField(label="Mandi buyer offers (PKR/kg)", min_value=0, max_digits=8, decimal_places=2)
-    freight = forms.DecimalField(label="Cost to transport the whole load (PKR)", min_value=0, max_digits=10, decimal_places=2)
-    fees = forms.DecimalField(label="Loading and market fees (PKR)", min_value=0, max_digits=10, decimal_places=2)
-    unsold = forms.DecimalField(label="Expected unsold (kg)", min_value=0, max_digits=7, decimal_places=2)
+    weight = forms.DecimalField(label="Load (kg)", min_value=Decimal("0.1"), max_digits=7, decimal_places=1, widget=WEIGHT_INPUT)
+    farm = forms.DecimalField(label="Farm buyer offers (PKR/kg)", min_value=0, max_digits=8, decimal_places=0, widget=PRICE_INPUT)
+    mandi = forms.DecimalField(label="Mandi buyer offers (PKR/kg)", min_value=0, max_digits=8, decimal_places=0, widget=PRICE_INPUT)
+    freight = forms.DecimalField(label="Cost to transport the whole load (PKR)", min_value=0, max_digits=10, decimal_places=0, widget=PRICE_INPUT)
+    fees = forms.DecimalField(label="Loading and market fees (PKR)", min_value=0, max_digits=10, decimal_places=0, widget=PRICE_INPUT)
+    unsold = forms.DecimalField(label="Expected unsold (kg)", min_value=0, max_digits=7, decimal_places=1, widget=WEIGHT_INPUT)
 
     def clean(self):
         data = super().clean()
@@ -92,7 +94,8 @@ class DriverTripForm(forms.Form):
             format="%Y-%m-%dT%H:%M", attrs={"type": "datetime-local"},
         ),
     )
-    spare_kg = forms.IntegerField(label="Spare capacity (kg)", min_value=1, max_value=10000)
+    spare_kg = forms.DecimalField(label="Spare capacity (kg)", min_value=Decimal("0.1"), max_value=10000,
+                                  max_digits=7, decimal_places=1, widget=WEIGHT_INPUT)
     rate_per_kg = forms.IntegerField(label="Transport cost (PKR/kg)", min_value=1, max_value=10000)
     share_phone = forms.BooleanField(
         label="Show my WhatsApp number to anyone searching for a matching trip", required=False,

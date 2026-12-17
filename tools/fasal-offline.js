@@ -35,13 +35,11 @@
   }
   const results = document.getElementById("results");
   const summary = document.getElementById("offline-summary");
-  const currency = new Intl.NumberFormat("en-PK", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-  const kilos = new Intl.NumberFormat("en-PK", {maximumFractionDigits: 2});
+  const currency = new Intl.NumberFormat("en-PK", {maximumFractionDigits: 0});
+  const kilos = new Intl.NumberFormat("en-PK", {maximumFractionDigits: 1});
   const number = (value) => currency.format(value / 10000);
   const scaled = (value) => Math.round(Number(value) * 100);
+  const wholePkr = (value) => Math.round(value / 10000) * 10000;
   const attr = (value) => String(value).replace(/[&<>"']/g, (c) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
   })[c]);
@@ -58,8 +56,8 @@
     else if (data.weight > trip.spare_kg * 100) rejection = "Not enough spare weight capacity.";
     else if (trip.stops[dropoff].arrival > data.deadline) rejection = "Reaches the destination after your deadline.";
     if (rejection) return {trip, rejection};
-    const freight = data.weight * trip.rate_per_kg * 100;
-    const mandi = data.saleable * data.mandiPrice - freight - data.handling * 100;
+    const freight = wholePkr(data.weight * trip.rate_per_kg * 100);
+    const mandi = wholePkr(data.saleable * data.mandiPrice) - freight - data.handling * 100;
     const saving = data.hire !== null && data.weight <= 50000 ? data.hire * 100 - freight : null;
     return {trip, arrival: trip.stops[dropoff].arrival, mandi, difference: mandi - data.farmNet, freight, saving};
   }
@@ -93,13 +91,13 @@
       <div class="trip-estimate"><div><small>Estimated amount you keep</small><strong>PKR ${number(data.farmNet)}</strong></div></div><label class="plan-choice"><input type="radio" name="plan-choice" aria-label="Select farm-gate sale"> Select plan</label></article>
       ${data.hire === null ? "" : `<article class="trip"><h3>Whole 500 kg pickup</h3><p>Hire cost · PKR ${number(data.hire * 100)}</p>
       ${data.weight <= 50000 ? `<p>${kilos.format(500 - data.weight / 100)} kg of capacity would be unused.</p>
-      <div class="trip-estimate"><div><small>Estimated amount you keep</small><strong>PKR ${number(data.saleable * data.mandiPrice - (data.handling + data.hire) * 100)}</strong></div></div><label class="plan-choice"><input type="radio" name="plan-choice" aria-label="Select whole pickup"> Select plan</label>` : "A 500 kg pickup cannot carry this load in one trip."}</article>`}
+      <div class="trip-estimate"><div><small>Estimated amount you keep</small><strong>PKR ${number(wholePkr(data.saleable * data.mandiPrice) - (data.handling + data.hire) * 100)}</strong></div></div><label class="plan-choice"><input type="radio" name="plan-choice" aria-label="Select whole pickup"> Select plan</label>` : "A 500 kg pickup cannot carry this load in one trip."}</article>`}
       ${matches.map((row) => tripCard(row, data)).join("")}</div>
       ${matches.length ? "" : '<p class="empty">No demo trips fit this shipment. Check the route, try a smaller load, or adjust the deadline.</p>'}
       ${rejected.length ? `<details class="rejected"><summary>${count(rejected.length)} excluded · see why</summary><ul>
       ${rejected.map(({trip, rejection}) => `<li><strong>${trip.name}</strong><span>${rejection}</span></li>`).join("")}
       </ul></details>` : ""}
-      <p class="calculation-note">Estimate = value of sold produce − transport cost − fees. Transport cost is based on the whole load. The warehouse case assumes a later sale; include storage fees if applicable. Production costs and buyer availability are outside this estimate.</p>`;
+      <p class="calculation-note">Estimate = value of sold produce − transport cost − fees. Amounts calculated from kilos are rounded to the nearest PKR. Transport cost is based on the whole load. The warehouse case assumes a later sale; include storage fees if applicable. Production costs and buyer availability are outside this estimate.</p>`;
   }
 
   const dropoffInput = form.elements.dropoff;
@@ -133,7 +131,7 @@
       unsold,
       saleable: weight - unsold,
       hire: fields.get("hire_quote") ? scaled(fields.get("hire_quote")) : null,
-      farmNet: weight * scaled(fields.get("farm_price")),
+      farmNet: wholePkr(weight * scaled(fields.get("farm_price"))),
       mandiPrice: scaled(fields.get("mandi_price")),
       handling: scaled(fields.get("handling_fees")),
     });

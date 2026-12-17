@@ -26,7 +26,7 @@ class DriverTrip(models.Model):
     dropoff = models.CharField(max_length=100)
     departure = models.DateTimeField()
     arrival = models.DateTimeField()
-    spare_kg = models.PositiveIntegerField()
+    spare_kg = models.DecimalField(max_digits=7, decimal_places=1)
     rate_per_kg = models.PositiveIntegerField()
     phone = models.CharField(max_length=12, blank=True)
     share_phone = models.BooleanField(default=False)

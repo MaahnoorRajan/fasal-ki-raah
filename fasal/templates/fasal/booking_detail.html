@@ -4,13 +4,13 @@
 <section class="panel driver-auth">
   <h1>Booking {{ booking.pk }}</h1>
   <h2>{{ booking.trip.pickup }} → {{ booking.trip.dropoff }}</h2>
-  <p>{{ booking.weight_kg }} kg · <strong>{{ booking.display_status }}</strong></p>
+  <p>{{ booking.weight_kg|floatformat:"-1g" }} kg · <strong>{{ booking.display_status }}</strong></p>
   {% if booking_error %}<p role="alert">{{ booking_error }}</p>{% endif %}
   {% if booking.agreement %}
     <h3>Accepted transport details</h3>
     <p>{{ booking.agreement.pickup }} → {{ booking.agreement.dropoff }}</p>
     <p>Departure {{ agreed_departure|date:"j M Y, H:i" }} · Arrival {{ agreed_arrival|date:"j M Y, H:i" }} (Pakistan time)</p>
-    <p>PKR {{ booking.agreement.rate_per_kg }}/kg · Transport cost PKR {{ booking.agreement.freight_pkr }}</p>
+    <p>PKR {{ booking.agreement.rate_per_kg }}/kg · Transport cost PKR {{ booking.agreement.freight_pkr|floatformat:"0g" }}</p>
     <p>Arrange loading, unloading and payment directly with the other party.</p>
   {% endif %}
   {% if booking.can_cancel %}
